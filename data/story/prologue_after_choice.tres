@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StoryScene" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_scene.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+script_text = "[backdrop village_dark]
+[enter hero]
+[show starter]
+hero: Hello, {starter}. I'm {hero}. This isn't an order. I'm asking for your help.
+{starter} looks out at the dark village, then steps up beside her.
+[hide]
+[enter keeper]
+keeper: That's a pact. The quickest one I've ever seen.
+keeper: You guide, and {starter} fights. Go easy on the Duskflits. They're still our neighbors.
+hero: Hear that, {starter}? Gently. But not too gently."

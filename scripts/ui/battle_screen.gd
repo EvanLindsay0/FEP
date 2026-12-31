@@ -30,6 +30,8 @@ const KIND_NAMES := {
 static var scenes_on := true
 
 @export var map: BattleMap
+## Used instead of the map above until the player has won it.
+@export var prologue_map: BattleMap
 @export var tuning: BattleTuning
 
 var battle: Battle
@@ -51,16 +53,25 @@ func _ready() -> void:
 	team = PlayerTeam.load_saved()
 	if team == null:
 		team = PlayerTeam.starting(map)
+	elif _in_prologue():
+		map = prologue_map
 	battle = Battle.new(map, tuning, team.fighting)
 	_board.map = map
+	$Backdrop.texture = map.backdrop
 	for creature in battle.creatures:
 		var view := CreatureView.new(creature)
 		_views[creature] = view
 		%Creatures.add_child(view)
 	_board.cursor = battle.on_side(Creature.Team.PLAYER)[0].cell
 	_show_info(battle.on_side(Creature.Team.PLAYER)[0])
+	if map.opening_message != "":
+		await _ask(map.opening_message, ["Begin"])
 	await _show_phase()
 	_browse()
+
+
+func _in_prologue() -> bool:
+	return team.chapter == PlayerTeam.PROLOGUE_BATTLE
 
 
 # --- Input ---
@@ -369,10 +380,12 @@ func _finish() -> void:
 	mode = Mode.BUSY
 	_clear_menu()
 	var won := battle.outcome() == Battle.Outcome.VICTORY
+	var in_prologue := _in_prologue()
 	if won:
 		%Message.text = "The battle is won! Everyone still standing gains experience."
 		await _play(battle.award_map_experience())
-	%Message.text = ""
+		if in_prologue:
+			team.chapter = PlayerTeam.PROLOGUE_ENDING
 	# Experience from a lost battle is kept too.
 	var saved := team.save()
 	var text := "Victory!" if won else "Defeat\nNone of your creatures can act."
@@ -380,7 +393,8 @@ func _finish() -> void:
 		text += "\n%s  Lv %d  EXP %d" % [creature.display_name(), creature.level, creature.experience]
 	if won:
 		var recruits := battle.roll_recruits()
-		if recruits.is_empty():
+		if recruits.is_empty() and map.enemy_creatures.any(
+				func(e: CreaturePlacement) -> bool: return e.can_join):
 			text += "\n\nNo wild creature asked to join this time."
 		await _ask(text, ["Continue"])
 		for wild in recruits:
@@ -389,12 +403,15 @@ func _finish() -> void:
 	if not saved:
 		await _ask("Your team could not be saved.\nCheck that your disk is not full.", ["Continue"])
 	if won:
-		get_tree().change_scene_to_file("res://scenes/team.tscn")
+		get_tree().change_scene_to_file(team.next_scene())
 		return
-	match await _ask(text, ["Try again", "Choose your team", "Title screen"]):
+	var options: Array[String] = ["Try again", "Title screen"]
+	if not in_prologue:
+		options.append("Choose your team")
+	match await _ask(text, options):
 		0: get_tree().reload_current_scene()
-		1: get_tree().change_scene_to_file("res://scenes/team.tscn")
-		2: _go_to_title()
+		1: _go_to_title()
+		2: get_tree().change_scene_to_file("res://scenes/team.tscn")
 
 
 func _offer_to_join(wild: Creature) -> void:

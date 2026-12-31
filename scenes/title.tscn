@@ -62,7 +62,7 @@ text = "Keep my team"
 [node name="StartOverButton" type="Button" parent="Center/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Erase it and start over"
+text = "Start over"
 
 [node name="Hint" type="Label" parent="Center/Lines"]
 unique_name_in_owner = true

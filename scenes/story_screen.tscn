@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/story_screen.gd" id="screen"]
+[ext_resource type="FontFile" path="res://assets/ui/bold_font.tres" id="bold"]
+
+[node name="StoryScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="OldBackdrop" type="TextureRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="HeroPortrait" type="TextureRect" parent="."]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 540.0
+offset_bottom = 790.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OtherPortrait" type="TextureRect" parent="."]
+unique_name_in_owner = true
+offset_left = 740.0
+offset_top = 40.0
+offset_right = 1240.0
+offset_bottom = 790.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CreaturePicture" type="TextureRect" parent="."]
+unique_name_in_owner = true
+offset_left = 740.0
+offset_top = 60.0
+offset_right = 1200.0
+offset_bottom = 520.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Box" type="PanelContainer" parent="."]
+offset_left = 60.0
+offset_top = 530.0
+offset_right = 1220.0
+offset_bottom = 696.0
+mouse_filter = 2
+
+[node name="Words" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 92.0
+offset_top = 560.0
+offset_right = 1188.0
+offset_bottom = 660.0
+theme_override_font_sizes/font_size = 27
+autowrap_mode = 2
+
+[node name="NamePlate" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 80.0
+offset_top = 502.0
+offset_right = 120.0
+offset_bottom = 546.0
+mouse_filter = 2
+
+[node name="SpeakerName" type="Label" parent="NamePlate"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 25
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 780.0
+offset_top = 662.0
+offset_right = 1200.0
+offset_bottom = 690.0
+theme_override_colors/font_color = Color(0.72, 0.77, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Click or Enter to go on, Esc to skip"
+horizontal_alignment = 2

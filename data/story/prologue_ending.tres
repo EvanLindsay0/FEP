@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StoryScene" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_scene.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+script_text = "[backdrop village_dark]
+[enter hero]
+[show duskflit]
+The last Duskflit settles in the grass and folds its wings. When it looks up again, it knows where it is.
+[backdrop village]
+hero: There you are. Welcome back.
+[hide]
+[enter keeper]
+keeper: They're calm, but their pacts are gone. I have kept pacts for fifty years, and I've never seen one break like that.
+keeper: Whatever did this came from upriver. It passed over us like a shadow.
+hero: Then upriver is where I'm going.
+keeper: I was about to ask you. I had a whole speech ready.
+hero: Save it for when I get back.
+keeper: The creatures in the meadow have turned wild too. Calm them, and some may ask to walk with you.
+[leave keeper]
+[show starter]
+hero: Well, {starter}? Ready to find out who's cutting threads?
+{starter} is already halfway to the gate."
