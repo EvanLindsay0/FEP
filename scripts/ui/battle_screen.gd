@@ -26,6 +26,9 @@ const KIND_NAMES := {
 	Move.Kind.REVIVE: "Revive",
 }
 
+## Off plays moves on the board instead. Kept while the game is open.
+static var scenes_on := true
+
 @export var map: BattleMap
 @export var tuning: BattleTuning
 
@@ -70,6 +73,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cancel()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_E and mode == Mode.BROWSE:
 		_end_player_phase()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_B and mode == Mode.BROWSE:
+		_toggle_scenes()
 	else:
 		_steer(event)
 
@@ -158,17 +163,26 @@ func _cancel() -> void:
 func _browse() -> void:
 	mode = Mode.BROWSE
 	_selected = null
+	_show_matchups(null)
 	_board.highlights = {}
 	_clear_menu()
 	_add_menu_button("End turn (E)", _end_player_phase).focus_mode = Control.FOCUS_NONE
+	var scenes := "On" if scenes_on else "Off"
+	_add_menu_button("Battle scenes: %s (B)" % scenes, _toggle_scenes).focus_mode = Control.FOCUS_NONE
 	_add_menu_button("Leave battle", _go_to_title).focus_mode = Control.FOCUS_NONE
 	_describe_cursor()
+
+
+func _toggle_scenes() -> void:
+	scenes_on = not scenes_on
+	_browse()
 
 
 func _select(creature: Creature) -> void:
 	mode = Mode.CHOOSE_CELL
 	_selected = creature
 	_selected_start = creature.cell
+	_show_matchups(null)
 	_clear_menu()
 	_cells = battle.reachable_cells(creature)
 	_show_reach(creature)
@@ -213,11 +227,17 @@ func _open_move_menu() -> void:
 	_clear_menu()
 	for move in _selected.moves:
 		var button := _add_menu_button(move.display_name, _choose_move.bind(move), _describe_move(move))
+		button.icon = move.type.icon
+		button.expand_icon = true
+		button.focus_entered.connect(_show_matchups.bind(move))
+		button.mouse_entered.connect(_show_matchups.bind(move))
 		button.disabled = battle.valid_targets(_selected, move).is_empty()
 		if button.disabled:
 			button.focus_mode = Control.FOCUS_NONE
-	_add_menu_button("Wait", _wait, "End this creature's turn here.")
-	_add_menu_button("Back", _cancel, "Return to where it started.")
+	for button: Button in [_add_menu_button("Wait", _wait, "End this creature's turn here."),
+			_add_menu_button("Back", _cancel, "Return to where it started.")]:
+		button.focus_entered.connect(_show_matchups.bind(null))
+		button.mouse_entered.connect(_show_matchups.bind(null))
 	_show_info(_selected)
 	_focus_first(%Menu)
 
@@ -234,10 +254,30 @@ func _choose_move(move: Move) -> void:
 				else BattleBoard.HELP_COLOR)
 	_board.highlights = colors
 	_board.cursor = _targets[0].cell
+	_show_matchups(move)
 	_describe_cursor()
 
 
+## Marks the enemies in reach that the move is strong or weak against. Null
+## clears the marks.
+func _show_matchups(move: Move) -> void:
+	var targets: Array[Creature] = []
+	if move and move.is_attack():
+		targets = battle.valid_targets(_selected, move)
+	for creature in _views:
+		var matchup := CreatureView.Matchup.NONE
+		if creature in targets:
+			var multiplier := battle.type_multiplier(move, creature)
+			if multiplier > 1.0:
+				matchup = CreatureView.Matchup.STRONG
+			elif multiplier < 1.0:
+				matchup = CreatureView.Matchup.WEAK
+		_views[creature].matchup = matchup
+		_views[creature].at_risk = 0
+
+
 func _wait() -> void:
+	_show_matchups(null)
 	battle.wait(_selected)
 	_views[_selected].update_look()
 	_after_player_action()
@@ -245,6 +285,7 @@ func _wait() -> void:
 
 func _act(move: Move, target: Creature) -> void:
 	mode = Mode.BUSY
+	_show_matchups(null)
 	_board.highlights = {}
 	_clear_menu()
 	await _play(battle.use_move(_selected, move, target))
@@ -343,10 +384,29 @@ func _go_to_title() -> void:
 # --- Playing back events ---
 
 func _play(events: Array[Dictionary]) -> void:
+	# A move aimed at another creature opens a cutscene. The rest, such as
+	# experience, always plays on the board.
+	if scenes_on and not events.is_empty() and events[0].has("user") and events[0]["user"] != events[0]["target"]:
+		var scene_events := events.filter(func(e: Dictionary) -> bool: return e["type"] in Engagement.EVENT_TYPES)
+		await _play_scene(scene_events)
+		events = events.filter(func(e: Dictionary) -> bool: return e["type"] not in Engagement.EVENT_TYPES)
 	for event in events:
 		await _play_event(event)
 	for view: CreatureView in _views.values():
 		view.refresh()
+
+
+func _play_scene(events: Array[Dictionary]) -> void:
+	var seen := {}
+	for creature: Creature in [events[0]["user"], events[0]["target"]]:
+		seen[creature] = {"hp": _views[creature].hit_points, "max": _views[creature].max_hit_points}
+	await _pause(0.2)
+	await %Engagement.play(events, map.backdrop, seen)
+	for event in events:
+		var view := _views[event["target"]]
+		view.hit_points = event.get("hit_points", view.hit_points)
+		view.shield = event.get("shield", view.shield)
+		view.update_look()
 
 
 func _play_event(event: Dictionary) -> void:
@@ -370,6 +430,8 @@ func _play_event(event: Dictionary) -> void:
 				text = "Critical! " + text
 			if event["absorbed"] > 0:
 				text += " (%d blocked)" % event["absorbed"]
+			if event["type_multiplier"] != 1.0:
+				text += " Strong hit!" if event["type_multiplier"] > 1.0 else " Weak hit"
 			await _float_text(target, text, Color(1.0, 0.8, 0.35))
 		"knockout":
 			view.update_look()
@@ -442,14 +504,14 @@ func _float_text(creature: Creature, text: String, color: Color) -> void:
 	label.z_index = 10
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0.09, 0.1, 0.16))
-	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_constant_override("outline_size", 8)
 	_board.add_child(label)
 	var width := label.get_minimum_size().x
 	var center := _views[creature].position
 	var left := clampf(center.x - width / 2.0, 0.0, map.size().x * BattleBoard.CELL - width)
-	label.position = Vector2(left, center.y - 24.0).round()
+	label.position = Vector2(left, center.y - 62.0).round()
 	var tween := create_tween()
-	tween.tween_property(label, "position:y", label.position.y - 10.0, 0.6)
+	tween.tween_property(label, "position:y", label.position.y - 20.0, 0.6)
 	await tween.finished
 	label.queue_free()
 
@@ -465,6 +527,9 @@ func _describe_cursor() -> void:
 	var creature := battle.creature_at(cell)
 	if mode == Mode.CHOOSE_TARGET:
 		_show_info(creature)
+		for other in _targets:
+			var aimed := other == creature and _move.is_attack()
+			_views[other].at_risk = _expected_loss(_selected, _move, other) if aimed else 0
 		%Message.text = _forecast_text(_selected, _move, creature)
 		return
 	_show_info(creature if creature else _selected)
@@ -480,6 +545,12 @@ func _describe_cursor() -> void:
 	%Message.text = "\n".join(lines)
 
 
+## Hit Points the target loses if every strike lands and none is critical.
+func _expected_loss(user: Creature, move: Move, target: Creature) -> int:
+	var seen := battle.forecast(user, move, target)
+	return clampi(seen["damage"] * seen["times"] - target.shield, 0, target.hit_points)
+
+
 func _forecast_text(user: Creature, move: Move, target: Creature) -> String:
 	const HOW := "Click the target or press Enter to go ahead."
 	if move.is_attack():
@@ -487,7 +558,8 @@ func _forecast_text(user: Creature, move: Move, target: Creature) -> String:
 		var reply := "%s cannot strike back from there." % target.display_name()
 		if answer:
 			reply = "Strikes back: " + _fight_numbers(target, answer, user)
-		return "%s\n%s\n%s" % [_fight_numbers(user, move, target), reply, HOW]
+		return "%s\n%s\n%s\n%s" % [_fight_numbers(user, move, target),
+				_matchup_text(user, move, target), reply, HOW]
 	var effect := ""
 	match move.kind:
 		Move.Kind.HEAL:
@@ -509,12 +581,26 @@ func _fight_numbers(user: Creature, move: Move, target: Creature) -> String:
 			user.display_name(), move.display_name, seen["damage"], times, seen["hit"], seen["critical"]]
 
 
+func _matchup_text(user: Creature, move: Move, target: Creature) -> String:
+	var type_multiplier := battle.type_multiplier(move, target)
+	var how := "normal"
+	if type_multiplier > 1.0:
+		how = "strong, x%s damage" % type_multiplier
+	elif type_multiplier < 1.0:
+		how = "weak, x%s damage" % type_multiplier
+	var text := "%s against %s: %s." % [move.type.display_name, target.species.type.display_name, how]
+	var boost := battle.own_type_multiplier(user, move)
+	if boost != 1.0:
+		text += " Own-type boost: x%s." % boost
+	return text
+
+
 func _describe_move(move: Move) -> String:
 	return "%s\n%s" % [_move_numbers(move), move.description]
 
 
 func _move_numbers(move: Move) -> String:
-	var parts: Array[String] = [KIND_NAMES[move.kind]]
+	var parts: Array[String] = [move.type.display_name, KIND_NAMES[move.kind].to_lower()]
 	if move.kind != Move.Kind.REVIVE:
 		parts.append("power %d" % move.power)
 	if move.targets_enemies():
@@ -532,24 +618,32 @@ func _show_info(creature: Creature) -> void:
 	%InfoPanel.visible = creature != null
 	if creature == null:
 		return
-	var lines: Array[String] = [
-		"%s  Lv %d" % [creature.display_name(), creature.level],
-		"HP %d/%d" % [creature.hit_points, creature.max_hit_points()],
-	]
-	if creature.shield > 0:
-		lines[1] += "  Shield %d" % creature.shield
+	%InfoIcon.texture = creature.species.type.icon
+	%InfoName.text = "%s  Lv %d" % [creature.display_name(), creature.level]
+	%InfoHealth.setup(creature.hit_points, creature.max_hit_points(), creature.side)
+	var details: Array[String] = [creature.species.type.display_name + " type"]
 	if creature.side == Creature.Team.PLAYER:
-		lines.append("EXP %d/%d" % [creature.experience, tuning.experience_per_level])
+		details.append("EXP %d/%d" % [creature.experience, tuning.experience_per_level])
 	else:
-		lines.append("Enemy")
-	var cells: Array[String] = []
+		details.append("Enemy")
+	if creature.shield > 0:
+		details.append("Shield %d" % creature.shield)
+	%InfoDetail.text = "   ".join(details)
+	for label in %InfoStats.get_children():
+		%InfoStats.remove_child(label)
+		label.queue_free()
 	for stat in Stats.NAMES.slice(1):
-		var mark := "v" if creature.weakened.has(stat) else " "
-		cells.append("%s %2d%s" % [Stats.LABELS[stat], creature.stat(stat), mark])
-	cells.append("Move %d" % creature.species.movement)
-	for i in range(0, cells.size(), 2):
-		lines.append(cells[i] + "   " + cells[i + 1])
-	%Info.text = "\n".join(lines)
+		_add_stat(Stats.LABELS[stat], creature.stat(stat), creature.weakened.has(stat))
+	_add_stat("Move", creature.species.movement, false)
+
+
+func _add_stat(stat_name: String, value: int, is_weakened: bool) -> void:
+	for text: String in [stat_name, str(value)]:
+		var label := Label.new()
+		label.text = text
+		if is_weakened:
+			label.add_theme_color_override("font_color", Color(0.85, 0.6, 1.0))
+		%InfoStats.add_child(label)
 
 
 func _clear_menu() -> void:
@@ -569,7 +663,7 @@ func _add_menu_button(text: String, action: Callable, hint := "") -> Button:
 func _make_button(text: String, hint: String) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 18
+	button.custom_minimum_size.y = 34
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if hint != "":
 		var show_hint := func() -> void: %Message.text = hint

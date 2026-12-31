@@ -3,6 +3,10 @@ extends Resource
 ## A battlefield: the terrain, and who starts where. Each is a file in data/maps.
 
 @export var display_name := ""
+## Painted under the whole grid.
+@export var ground: Texture2D
+## The scenery behind the grid and in the cutscenes.
+@export var backdrop: Texture2D
 ## One string per row, one letter per square. The legend says what each letter is.
 @export var rows: PackedStringArray = []
 @export var legend: Dictionary[String, Terrain] = {}

@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/engagement.gd" id="engagement"]
+[ext_resource type="Script" path="res://scripts/ui/fighter.gd" id="fighter"]
+[ext_resource type="Script" path="res://scripts/ui/fighter_panel.gd" id="panel"]
+[ext_resource type="FontFile" path="res://assets/ui/font/AlegreyaSans-Bold.ttf" id="bold"]
+
+[node name="Engagement" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("engagement")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Stage" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Scenery" type="Sprite2D" parent="Stage"]
+unique_name_in_owner = true
+position = Vector2(-160, -90)
+centered = false
+
+[node name="Left" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("fighter")
+
+[node name="Right" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("fighter")
+
+[node name="Effects" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+
+[node name="TopBar" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 64.0
+color = Color(0.03, 0.03, 0.05, 1)
+
+[node name="BottomBar" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 656.0
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.03, 0.03, 0.05, 1)
+
+[node name="LeftPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 30.0
+offset_top = 24.0
+offset_right = 450.0
+offset_bottom = 120.0
+script = ExtResource("panel")
+
+[node name="RightPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 830.0
+offset_top = 24.0
+offset_right = 1250.0
+offset_bottom = 120.0
+script = ExtResource("panel")
+
+[node name="Words" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="MoveLine" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 662.0
+offset_right = 1040.0
+offset_bottom = 714.0
+alignment = 1
+
+[node name="MoveIcon" type="TextureRect" parent="MoveLine"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveName" type="Label" parent="MoveLine"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 30
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 674.0
+offset_right = 1250.0
+offset_bottom = 704.0
+theme_override_colors/font_color = Color(0.7, 0.7, 0.75, 1)
+theme_override_font_sizes/font_size = 18
+text = "Click or Enter to skip"
+horizontal_alignment = 2

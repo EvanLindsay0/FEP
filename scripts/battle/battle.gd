@@ -131,12 +131,27 @@ func is_valid_target(user: Creature, move: Move, target: Creature) -> bool:
 	return not target.is_down()
 
 
-# --- Numbers (Fire Emblem Engage formulas) ---
+# --- Numbers (Fire Emblem Engage formulas, plus types) ---
 
 func damage_of(user: Creature, move: Move, target: Creature) -> int:
+	var base := move.power + user.stat(&"magic") - target.stat(&"resistance")
 	if move.kind == Move.Kind.PHYSICAL:
-		return maxi(0, move.power + user.stat(&"strength") - target.stat(&"defense"))
-	return maxi(0, move.power + user.stat(&"magic") - target.stat(&"resistance"))
+		base = move.power + user.stat(&"strength") - target.stat(&"defense")
+	return floori(maxi(0, base) * own_type_multiplier(user, move) * type_multiplier(move, target))
+
+
+## How well the move's type does against the target's type. 1 is normal.
+func type_multiplier(move: Move, target: Creature) -> float:
+	var target_type := target.species.type.display_name
+	if target_type in move.type.strong_against:
+		return tuning.strong_multiplier
+	if target_type in move.type.weak_against:
+		return tuning.weak_multiplier
+	return 1.0
+
+
+func own_type_multiplier(user: Creature, move: Move) -> float:
+	return tuning.own_type_multiplier if move.type == user.species.type else 1.0
 
 
 func avoid_of(creature: Creature) -> int:
@@ -256,6 +271,7 @@ func _strike(user: Creature, move: Move, target: Creature, dealt: Dictionary,
 	target.hit_points = maxi(0, target.hit_points - (damage - absorbed))
 	events.append({"type": "damage", "target": target, "amount": damage - absorbed,
 			"absorbed": absorbed, "critical": critical,
+			"type_multiplier": type_multiplier(move, target),
 			"hit_points": target.hit_points, "shield": target.shield})
 	if target.is_down():
 		_knock_out(target, events)

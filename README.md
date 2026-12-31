@@ -19,9 +19,14 @@ Knock out all three wild creatures to win. You lose if all three of yours are kn
 | Choose a creature, square, move or target | Left click | Enter or Space |
 | Go back, including undoing a walk | Right click | Esc |
 | End your turn early | **End turn** button | E |
+| Skip a battle scene | Click anywhere | Enter or Esc |
+| Turn battle scenes off or on | **Battle scenes** button | B |
 
 On your turn, choose a creature, choose a blue square to walk to, then choose a move and a target. Before you commit, the box at the bottom shows the damage, the chance to hit and what the target will strike back with. Choose an enemy to see how far it can reach.
 
+- **Types:** Water is strong against Fire, Fire against Grass, and Grass against Water. Light and Dark are strong against each other. A strong hit does 1.5 times the damage and a weak one does half. When you point at a move, the enemies it can reach are marked **Strong** or **Weak**.
+- A creature using a move of its own type does 1.25 times the damage.
+- The yellow part of an enemy's health bar is what your attack would take off.
 - **Springs** heal 5 Hit Points and **steam vents** take 6, in the Other Phase. Vents go off every second round and have an orange outline on those rounds.
 - **Thickets** are slow to enter but make a creature harder to hit.
 - A creature at 0 Hit Points stays where it fell. Mossfawn's **Rouse** brings it back.
@@ -32,12 +37,32 @@ You can change all of this in Godot without writing code. Double-click a file in
 
 | To change | Open |
 | --- | --- |
-| Experience amounts, critical damage, how strong revives are | `data/battle_tuning.tres` |
-| A creature's stats, movement or moves | `data/species/` |
-| A move's power, accuracy or range | `data/moves/` |
+| Experience amounts, critical damage, type effectiveness, how strong revives are | `data/battle_tuning.tres` |
+| Which type is strong against which | `data/types/` |
+| A creature's type, stats, movement or moves | `data/species/` |
+| A move's type, power, accuracy or range | `data/moves/` |
 | What a kind of square does | `data/terrain/` |
 | The map, and who starts where | `data/maps/first_battle.tres` |
-| The placeholder pictures | Replace the PNG files in `assets/placeholder/`, keeping their names |
+
+## Change the pictures
+
+All the pictures are placeholders. To change one, save yours over the old file with the same name, then go back to Godot. Nothing else needs changing.
+
+| Picture | File | Size in pixels |
+| --- | --- | --- |
+| A creature | `assets/creatures/<name>/idle.png` | 1024 x 1024 |
+| The Hero beside the map | `assets/hero/battle.png` | 768 x 1152 |
+| The meadow behind battles | `assets/backdrops/meadow.png` | 1600 x 900 |
+| Ground, rocks and other squares | `assets/terrain/` | Square |
+
+Draw a creature facing right, on a transparent background, with no shadow. Centre it, with its feet 942 pixels from the top. Enemies are flipped to face left for you.
+
+Each creature only needs `idle.png`. You can add any of these beside it, at the same size, and the game will use them:
+
+- `attack.png`: striking
+- `hurt.png`: being hit
+- `down.png`: knocked out, lying on the ground
+- `map.png`: a simpler version for the small map squares
 
 ## What is where
 
@@ -45,14 +70,14 @@ You can change all of this in Godot without writing code. Double-click a file in
 | --- | --- |
 | `project.godot` | Project settings, such as the window size |
 | `scenes/` | Scenes: the screens and objects you edit visually in Godot |
-| `data/` | Creatures, moves, terrain, maps and battle numbers |
+| `data/` | Creatures, types, moves, terrain, maps and battle numbers |
 | `scripts/data/` | What each kind of data file contains |
 | `scripts/battle/` | The battle rules and the enemy's decisions, with no graphics |
 | `scripts/ui/` | The battle screen: input, drawing and playing back what happens |
-| `assets/` | Pictures and the font ([Departure Mono](https://departuremono.com/), SIL Open Font License) |
+| `assets/` | Pictures and the font ([Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), SIL Open Font License) |
 | `tests/` | Checks for the battle rules |
 
-The game draws at 640x360 and scales up by whole numbers, so pixel art stays sharp at 720p, 1080p, 1440p and 4K.
+The game is laid out at 1280x720 and scales to fit the window.
 
 ## Check the battle rules
 

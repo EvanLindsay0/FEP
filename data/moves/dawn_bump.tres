@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+[ext_resource type="Resource" path="res://data/types/light.tres" id="type"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Dawn Bump"
+type = ExtResource("type")
+description = "A bump with small antlers that shine like sunrise."
+kind = 0
+power = 5
+accuracy = 90
+critical = 0
+min_range = 1
+max_range = 1

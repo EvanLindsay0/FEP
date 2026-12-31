@@ -8,6 +8,13 @@ extends Resource
 @export var critical_multiplier := 3
 @export var strike_back := true
 
+@export_group("Types")
+## Damage is multiplied by these. Which type beats which is set in data/types.
+@export var strong_multiplier := 1.5
+@export var weak_multiplier := 0.5
+## For attacks of the user's own type.
+@export var own_type_multiplier := 1.25
+
 @export_group("Support moves")
 ## Share of Magic added to a heal's power.
 @export var heal_magic_share := 0.5

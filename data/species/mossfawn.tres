@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/mossfawn.png" id="sprite"]
+[ext_resource type="Resource" path="res://data/types/grass.tres" id="type"]
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
 [ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="learnable"]
 [ext_resource type="Resource" path="res://data/moves/leaf_dart.tres" id="leaf_dart"]
-[ext_resource type="Resource" path="res://data/moves/antler_bump.tres" id="antler_bump"]
+[ext_resource type="Resource" path="res://data/moves/dawn_bump.tres" id="dawn_bump"]
 [ext_resource type="Resource" path="res://data/moves/soft_mend.tres" id="soft_mend"]
 [ext_resource type="Resource" path="res://data/moves/rouse.tres" id="rouse"]
 [ext_resource type="Resource" path="res://data/moves/moss_ward.tres" id="moss_ward"]
@@ -41,9 +41,10 @@ move = ExtResource("moss_ward")
 [resource]
 script = ExtResource("script")
 display_name = "Mossfawn"
-sprite = ExtResource("sprite")
+type = ExtResource("type")
+art_folder = "res://assets/creatures/mossfawn"
 movement = 4
 base_stats = SubResource("base")
 growth_chances = SubResource("growth")
-starting_moves = Array[ExtResource("move_type")]([ExtResource("leaf_dart"), ExtResource("antler_bump"), ExtResource("soft_mend"), ExtResource("rouse")])
+starting_moves = Array[ExtResource("move_type")]([ExtResource("leaf_dart"), ExtResource("dawn_bump"), ExtResource("soft_mend"), ExtResource("rouse")])
 learnable_moves = Array[ExtResource("learnable")]([SubResource("learn_1")])

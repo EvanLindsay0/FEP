@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="Move" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+[ext_resource type="Resource" path="res://data/types/fire.tres" id="type"]
 
 [resource]
 script = ExtResource("script")
 display_name = "Curl Up"
-description = "Rolls into a ball that absorbs damage."
+type = ExtResource("type")
+description = "Rolls into a glowing ball that absorbs damage."
 kind = 3
 power = 7
 accuracy = 100

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CreatureType" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_type.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/types/water.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Water"
+color = Color(0.290, 0.639, 0.937, 1)
+icon = ExtResource("icon")
+strong_against = PackedStringArray("Fire")
+weak_against = PackedStringArray("Grass")

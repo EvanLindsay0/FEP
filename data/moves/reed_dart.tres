@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+[ext_resource type="Resource" path="res://data/types/grass.tres" id="type"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Reed Dart"
+type = ExtResource("type")
+description = "Flicks a sharp river reed at a foe two squares away."
+kind = 0
+power = 3
+accuracy = 85
+critical = 0
+min_range = 2
+max_range = 2
