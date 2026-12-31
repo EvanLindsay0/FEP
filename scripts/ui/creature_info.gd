@@ -36,7 +36,6 @@ func _init() -> void:
 	_experience_row = _bar_row("EXP", _experience)
 	lines.add_child(_experience_row)
 	# Takes the place of the experience bar, so the stats never shift.
-	_wild_note.text = "Wild creature"
 	_wild_note.custom_minimum_size.y = 24
 	_wild_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lines.add_child(_wild_note)
@@ -59,6 +58,7 @@ func show_creature(creature: Creature, experience_per_level: int) -> void:
 	var is_ours := creature.side == Creature.Team.PLAYER
 	_experience_row.visible = is_ours
 	_wild_note.visible = not is_ours
+	_wild_note.text = "Wild, may ask to join" if creature.can_join else "Wild creature"
 	_experience.color = EXPERIENCE_COLOR
 	_experience.max_value = experience_per_level
 	_experience.value = creature.experience

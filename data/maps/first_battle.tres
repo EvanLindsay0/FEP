@@ -40,18 +40,21 @@ script = ExtResource("placement")
 species = ExtResource("cragkid")
 level = 3
 cell = Vector2i(7, 3)
+can_join = true
 
 [sub_resource type="Resource" id="enemy_2"]
 script = ExtResource("placement")
 species = ExtResource("quillkit")
 level = 3
 cell = Vector2i(8, 4)
+can_join = true
 
 [sub_resource type="Resource" id="enemy_3"]
 script = ExtResource("placement")
 species = ExtResource("duskflit")
 level = 3
 cell = Vector2i(8, 1)
+can_join = true
 
 [resource]
 script = ExtResource("script")

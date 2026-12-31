@@ -7,7 +7,7 @@ A game made with [Godot](https://godotengine.org/) 4.8. "FEP" is a working title
 1. Download **Godot 4.8** (the standard version, not .NET) from the [Godot 4.8 download page](https://godotengine.org/download/archive/4.8-stable/). Unzip it. There is nothing to install.
 2. Get this project: on GitHub choose **Code > Download ZIP** and unzip it, or run `git clone https://github.com/EvanLindsay0/FEP.git`.
 3. Open Godot, choose **Import**, and select the `project.godot` file in this folder.
-4. Press **F5** (**Cmd+B** on a Mac) to play. Press **Start battle** on the title screen.
+4. Press **F5** (**Cmd+B** on a Mac) to play. Press **New game**, then **Start battle**.
 
 ## Play the battle
 
@@ -31,6 +31,16 @@ On your turn, choose a creature, choose a blue square to walk to, then choose a 
 - **Thickets** are slow to enter but make a creature harder to hit.
 - A creature at 0 Hit Points stays where it fell. Mossfawn's **Rouse** brings it back.
 
+## Build a team
+
+- After you win, the wild creatures you knocked out may ask to join you. You can welcome them or turn them down.
+- The stronger your creature is compared with the wild one it knocks out, the higher the chance. Strength is level plus all stats. When you aim an attack, the box on the right shows the chance.
+- On the **Choose your team** screen, click a creature to put it in your team or take it out. Up to three can fight. The rest wait for you.
+- Your creatures, levels and experience are saved after every battle, won or lost, and everyone is healed. If you leave a battle early, nothing from it is kept.
+- **Continue** on the title screen brings your team back. **New game** starts over.
+
+The save is a file called `team.json`. In Godot, choose **Project > Open User Data Folder** to find it. It holds the stats of creatures you already have, so start a new game to see changes you make to starting stats.
+
 ## Change the battle
 
 You can change all of this in Godot without writing code. Double-click a file in the FileSystem panel, edit the values in the Inspector, and save.
@@ -38,11 +48,12 @@ You can change all of this in Godot without writing code. Double-click a file in
 | To change | Open |
 | --- | --- |
 | Experience amounts, critical damage, type effectiveness, how strong revives are | `data/battle_tuning.tres` |
+| How likely wild creatures are to ask to join | The Recruiting part of `data/battle_tuning.tres` |
 | Which type is strong against which | `data/types/` |
 | A creature's type, stats, movement or moves | `data/species/` |
 | A move's type, power, accuracy or range | `data/moves/` |
 | What a kind of square does | `data/terrain/` |
-| The map, and who starts where | `data/maps/first_battle.tres` |
+| The map, who starts where, and which enemies can join | `data/maps/first_battle.tres` |
 
 ## Change the pictures
 
@@ -73,7 +84,8 @@ Each creature only needs `idle.png`. You can add any of these beside it, at the 
 | `data/` | Creatures, types, moves, terrain, maps and battle numbers |
 | `scripts/data/` | What each kind of data file contains |
 | `scripts/battle/` | The battle rules and the enemy's decisions, with no graphics |
-| `scripts/ui/` | The battle screen: input, drawing and playing back what happens |
+| `scripts/team/` | The player's creatures, and saving them |
+| `scripts/ui/` | The battle and team screens: input, drawing and playing back what happens |
 | `assets/` | Pictures and the font ([Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), SIL Open Font License) |
 | `tests/` | Checks for the battle rules |
 
@@ -81,7 +93,7 @@ The game is laid out at 1280x720 and scales to fit the window.
 
 ## Check the battle rules
 
-After changing a script in `scripts/battle/`, run this in the project folder (use the path to your Godot program if `godot` is not found). It should end with 0 failed and 0 errors.
+After changing a script in `scripts/battle/` or `scripts/team/`, run this in the project folder (use the path to your Godot program if `godot` is not found). It should end with 0 failed and 0 errors.
 
 ```
 godot --headless --import

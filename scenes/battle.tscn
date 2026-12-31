@@ -106,6 +106,14 @@ layout_mode = 2
 [node name="Lines" type="VBoxContainer" parent="UI/Dialog/Box"]
 layout_mode = 2
 
+[node name="DialogPicture" type="TextureRect" parent="UI/Dialog/Box/Lines"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="DialogText" type="Label" parent="UI/Dialog/Box/Lines"]
 unique_name_in_owner = true
 layout_mode = 2

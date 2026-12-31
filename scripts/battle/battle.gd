@@ -18,12 +18,14 @@ var round_number := 1
 var random := RandomNumberGenerator.new()
 
 
-func _init(battle_map: BattleMap, battle_tuning: BattleTuning) -> void:
+## The player's creatures take the map's starting squares in order.
+func _init(battle_map: BattleMap, battle_tuning: BattleTuning, player_creatures: Array[Creature]) -> void:
 	map = battle_map
 	tuning = battle_tuning
 	random.randomize()
-	for placement in map.player_creatures:
-		creatures.append(Creature.new(placement, Creature.Team.PLAYER))
+	for i in mini(player_creatures.size(), map.player_creatures.size()):
+		player_creatures[i].cell = map.player_creatures[i].cell
+		creatures.append(player_creatures[i])
 	for placement in map.enemy_creatures:
 		creatures.append(Creature.new(placement, Creature.Team.ENEMY))
 
@@ -274,12 +276,13 @@ func _strike(user: Creature, move: Move, target: Creature, dealt: Dictionary,
 			"type_multiplier": type_multiplier(move, target),
 			"hit_points": target.hit_points, "shield": target.shield})
 	if target.is_down():
-		_knock_out(target, events)
+		_knock_out(target, user, events)
 
 
-func _knock_out(creature: Creature, events: Array[Dictionary]) -> void:
+func _knock_out(creature: Creature, by: Creature, events: Array[Dictionary]) -> void:
 	creature.shield = 0
 	creature.weakened.clear()
+	creature.join_chance = join_chance(by, creature)
 	events.append({"type": "knockout", "target": creature})
 
 
@@ -327,6 +330,24 @@ func _level_up(creature: Creature, events: Array[Dictionary]) -> void:
 
 func replace_move(creature: Creature, forgotten: Move, learned: Move) -> void:
 	creature.moves[creature.moves.find(forgotten)] = learned
+
+
+# --- Recruiting ---
+
+## Percent chance that a wild creature asks to join if this creature knocks it
+## out. The stronger the creature, the higher the chance.
+func join_chance(user: Creature, wild: Creature) -> int:
+	if not wild.can_join or not user.is_enemy_of(wild):
+		return 0
+	var lead := user.power() - wild.power()
+	return clampi(roundi(tuning.join_chance_when_equal + lead * tuning.join_chance_per_point),
+			tuning.lowest_join_chance, tuning.highest_join_chance)
+
+
+## The wild creatures that ask to join. Call once, after a victory.
+func roll_recruits() -> Array[Creature]:
+	return on_side(Creature.Team.ENEMY).filter(func(c: Creature) -> bool:
+		return c.is_down() and random.randi_range(1, 100) <= c.join_chance)
 
 
 # --- Phases ---

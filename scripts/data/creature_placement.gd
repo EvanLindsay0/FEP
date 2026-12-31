@@ -6,3 +6,6 @@ extends Resource
 @export var level := 1
 ## Counted from the top left, starting at 0.
 @export var cell := Vector2i.ZERO
+## Enemies only: it may ask to join the player after a victory. Tick this on
+## optional maps.
+@export var can_join := false

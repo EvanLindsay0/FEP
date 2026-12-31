@@ -33,6 +33,7 @@ static var scenes_on := true
 @export var tuning: BattleTuning
 
 var battle: Battle
+var team: PlayerTeam
 var mode := Mode.BUSY
 
 var _views: Dictionary[Creature, CreatureView] = {}
@@ -46,7 +47,11 @@ var _targets: Array[Creature] = []
 
 
 func _ready() -> void:
-	battle = Battle.new(map, tuning)
+	# Read again for every battle, so leaving early or starting over undoes it.
+	team = PlayerTeam.load_saved()
+	if team == null:
+		team = PlayerTeam.starting(map)
+	battle = Battle.new(map, tuning, team.fighting)
 	_board.map = map
 	for creature in battle.creatures:
 		var view := CreatureView.new(creature)
@@ -368,13 +373,43 @@ func _finish() -> void:
 		%Message.text = "The battle is won! Everyone still standing gains experience."
 		await _play(battle.award_map_experience())
 	%Message.text = ""
+	# Experience from a lost battle is kept too.
+	var saved := team.save()
 	var text := "Victory!" if won else "Defeat\nNone of your creatures can act."
 	for creature in battle.on_side(Creature.Team.PLAYER):
 		text += "\n%s  Lv %d  EXP %d" % [creature.display_name(), creature.level, creature.experience]
-	if await _ask(text, ["Play again", "Title screen"]) == 0:
-		get_tree().reload_current_scene()
-	else:
-		_go_to_title()
+	if won:
+		var recruits := battle.roll_recruits()
+		if recruits.is_empty():
+			text += "\n\nNo wild creature asked to join this time."
+		await _ask(text, ["Continue"])
+		for wild in recruits:
+			await _offer_to_join(wild)
+		saved = team.save()
+	if not saved:
+		await _ask("Your team could not be saved.\nCheck that your disk is not full.", ["Continue"])
+	if won:
+		get_tree().change_scene_to_file("res://scenes/team.tscn")
+		return
+	match await _ask(text, ["Try again", "Choose your team", "Title screen"]):
+		0: get_tree().reload_current_scene()
+		1: get_tree().change_scene_to_file("res://scenes/team.tscn")
+		2: _go_to_title()
+
+
+func _offer_to_join(wild: Creature) -> void:
+	%DialogPicture.texture = wild.species.picture("idle")
+	%DialogPicture.show()
+	_show_info(wild)
+	var creature_name := wild.display_name()
+	var answer := await _ask("%s wants to join you!\n%s, level %d" % [
+			creature_name, wild.species.type.display_name, wild.level],
+			["Welcome %s" % creature_name, "Not this time"])
+	if answer == 0:
+		var fights := team.add(wild)
+		await _ask("%s joined you!\n%s" % [creature_name, "It will fight in your next battle." if fights
+				else "Your team is full, so swap it in on the next screen."], ["Continue"])
+	%DialogPicture.hide()
 
 
 func _go_to_title() -> void:
@@ -558,8 +593,13 @@ func _forecast_text(user: Creature, move: Move, target: Creature) -> String:
 		var reply := "%s cannot strike back from there." % target.display_name()
 		if answer:
 			reply = "Strikes back: " + _fight_numbers(target, answer, user)
-		return "%s\n%s\n%s\n%s" % [_fight_numbers(user, move, target),
-				_matchup_text(user, move, target), reply, HOW]
+		var lines: Array[String] = [_fight_numbers(user, move, target),
+				_matchup_text(user, move, target), reply]
+		if target.can_join:
+			lines.append("If %s knocks it out: %d%% chance it asks to join." % [
+					user.display_name(), battle.join_chance(user, target)])
+		lines.append(HOW)
+		return "\n".join(lines)
 	var effect := ""
 	match move.kind:
 		Move.Kind.HEAL:

@@ -31,3 +31,13 @@ extends Resource
 @export var experience_for_support := 10
 ## For each creature still standing when the map is won.
 @export var experience_for_map := 40
+
+@export_group("Recruiting")
+## Percent chance that a wild creature asks to join when the creature that
+## knocked it out is exactly as strong as it is.
+@export var join_chance_when_equal := 25.0
+## Percent added for each point of strength the player's creature is ahead, or
+## taken away for each point it is behind. Strength is its level plus its stats.
+@export var join_chance_per_point := 1.5
+@export_range(0, 100) var lowest_join_chance := 5
+@export_range(0, 100) var highest_join_chance := 90
