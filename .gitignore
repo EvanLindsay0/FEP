@@ -1,0 +1,9 @@
+# Godot cache, rebuilt automatically
+.godot/
+
+# Exported builds
+/build/
+
+# OS files
+.DS_Store
+Thumbs.db
