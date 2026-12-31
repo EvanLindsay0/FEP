@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/kindlewren.png" id="sprite"]
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
+[ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="learnable"]
+[ext_resource type="Resource" path="res://data/moves/cinder_puff.tres" id="cinder_puff"]
+[ext_resource type="Resource" path="res://data/moves/spark_peck.tres" id="spark_peck"]
+[ext_resource type="Resource" path="res://data/moves/ash_veil.tres" id="ash_veil"]
+[ext_resource type="Resource" path="res://data/moves/warm_glow.tres" id="warm_glow"]
+[ext_resource type="Resource" path="res://data/moves/flare_up.tres" id="flare_up"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("stats")
+hit_points = 17
+strength = 3
+magic = 6
+defense = 3
+resistance = 5
+dexterity = 7
+speed = 8
+luck = 5
+
+[sub_resource type="Resource" id="growth"]
+script = ExtResource("stats")
+hit_points = 50
+strength = 20
+magic = 55
+defense = 20
+resistance = 35
+dexterity = 50
+speed = 60
+luck = 35
+
+[sub_resource type="Resource" id="learn_1"]
+script = ExtResource("learnable")
+level = 5
+move = ExtResource("flare_up")
+
+[resource]
+script = ExtResource("script")
+display_name = "Kindlewren"
+sprite = ExtResource("sprite")
+movement = 5
+base_stats = SubResource("base")
+growth_chances = SubResource("growth")
+starting_moves = Array[ExtResource("move_type")]([ExtResource("cinder_puff"), ExtResource("spark_peck"), ExtResource("ash_veil"), ExtResource("warm_glow")])
+learnable_moves = Array[ExtResource("learnable")]([SubResource("learn_1")])

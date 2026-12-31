@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Mud Guard"
+description = "Coats itself or a neighbour in mud that absorbs damage."
+kind = 3
+power = 8
+accuracy = 100
+critical = 0
+min_range = 0
+max_range = 1

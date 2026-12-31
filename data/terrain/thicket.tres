@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Terrain" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/terrain.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/terrain/thicket.png" id="texture"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Thicket"
+description = "Slow to enter, but harder to be hit in."
+texture = ExtResource("texture")
+move_cost = 2
+avoid_bonus = 20

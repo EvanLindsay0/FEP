@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Move" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Spark Peck"
+description = "A quick, sharp peck that often lands a critical hit."
+kind = 0
+power = 4
+accuracy = 95
+critical = 15
+min_range = 1
+max_range = 1

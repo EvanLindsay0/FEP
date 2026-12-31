@@ -20,12 +20,16 @@ layout_mode = 2
 
 [node name="GameTitle" type="Label" parent="Center/Lines"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 66
 text = "FEP"
 horizontal_alignment = 1
 
+[node name="StartButton" type="Button" parent="Center/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Start battle"
+
 [node name="Hint" type="Label" parent="Center/Lines"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 text = "Press Esc to quit"
 horizontal_alignment = 1
