@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/battle_screen.gd" id="screen"]
 [ext_resource type="Script" path="res://scripts/ui/battle_board.gd" id="board"]
-[ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/ui/creature_info.gd" id="info"]
 [ext_resource type="PackedScene" path="res://scenes/engagement.tscn" id="engagement"]
 [ext_resource type="Resource" path="res://data/maps/first_battle.tres" id="map"]
 [ext_resource type="Resource" path="res://data/battle_tuning.tres" id="tuning"]
@@ -51,45 +51,12 @@ unique_name_in_owner = true
 offset_left = 980.0
 offset_top = 58.0
 offset_right = 1272.0
-offset_bottom = 286.0
-
-[node name="Lines" type="VBoxContainer" parent="UI/InfoPanel"]
-layout_mode = 2
-
-[node name="Heading" type="HBoxContainer" parent="UI/InfoPanel/Lines"]
-layout_mode = 2
-
-[node name="InfoIcon" type="TextureRect" parent="UI/InfoPanel/Lines/Heading"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="InfoName" type="Label" parent="UI/InfoPanel/Lines/Heading"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="InfoHealth" type="Control" parent="UI/InfoPanel/Lines"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 26)
-layout_mode = 2
-script = ExtResource("health")
-
-[node name="InfoDetail" type="Label" parent="UI/InfoPanel/Lines"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="InfoStats" type="GridContainer" parent="UI/InfoPanel/Lines"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 22
-theme_override_constants/v_separation = 0
-columns = 4
+offset_bottom = 292.0
+script = ExtResource("info")
 
 [node name="Column" type="VBoxContainer" parent="UI"]
 offset_left = 980.0
-offset_top = 294.0
+offset_top = 300.0
 offset_right = 1272.0
 offset_bottom = 696.0
 theme_override_constants/separation = 8

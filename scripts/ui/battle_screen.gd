@@ -618,32 +618,7 @@ func _show_info(creature: Creature) -> void:
 	%InfoPanel.visible = creature != null
 	if creature == null:
 		return
-	%InfoIcon.texture = creature.species.type.icon
-	%InfoName.text = "%s  Lv %d" % [creature.display_name(), creature.level]
-	%InfoHealth.setup(creature.hit_points, creature.max_hit_points(), creature.side)
-	var details: Array[String] = [creature.species.type.display_name + " type"]
-	if creature.side == Creature.Team.PLAYER:
-		details.append("EXP %d/%d" % [creature.experience, tuning.experience_per_level])
-	else:
-		details.append("Enemy")
-	if creature.shield > 0:
-		details.append("Shield %d" % creature.shield)
-	%InfoDetail.text = "   ".join(details)
-	for label in %InfoStats.get_children():
-		%InfoStats.remove_child(label)
-		label.queue_free()
-	for stat in Stats.NAMES.slice(1):
-		_add_stat(Stats.LABELS[stat], creature.stat(stat), creature.weakened.has(stat))
-	_add_stat("Move", creature.species.movement, false)
-
-
-func _add_stat(stat_name: String, value: int, is_weakened: bool) -> void:
-	for text: String in [stat_name, str(value)]:
-		var label := Label.new()
-		label.text = text
-		if is_weakened:
-			label.add_theme_color_override("font_color", Color(0.85, 0.6, 1.0))
-		%InfoStats.add_child(label)
+	%InfoPanel.show_creature(creature, tuning.experience_per_level)
 
 
 func _clear_menu() -> void:

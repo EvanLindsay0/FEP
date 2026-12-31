@@ -1,8 +1,8 @@
 class_name HealthBar
 extends Control
-## A Hit Points bar with its number. Also draws the bars on the board.
+## A bar with its number, for Hit Points or experience. Also draws the bars on the board.
 
-const FONT := preload("res://assets/ui/font/AlegreyaSans-Bold.ttf")
+const FONT := preload("res://assets/ui/bold_font.tres")
 const TEAM_COLORS := {
 	Creature.Team.PLAYER: Color(0.27, 0.62, 1.0),
 	Creature.Team.ENEMY: Color(0.95, 0.27, 0.22),
@@ -14,6 +14,8 @@ var value := 0.0:
 		queue_redraw()
 var max_value := 1
 var color := Color.WHITE
+## Extra words after the number.
+var note := ""
 
 
 func setup(hit_points: int, maximum: int, team: Creature.Team) -> void:
@@ -24,7 +26,7 @@ func setup(hit_points: int, maximum: int, team: Creature.Team) -> void:
 
 func _draw() -> void:
 	paint(self, Rect2(Vector2.ZERO, size), value, max_value, color,
-			"%d / %d" % [roundi(value), max_value])
+			"%d / %d%s" % [roundi(value), max_value, note])
 
 
 ## "at_risk" is the part of the bar an attack would take away.

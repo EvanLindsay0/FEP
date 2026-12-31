@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/font/AlegreyaSans-Bold.ttf" id="font_file"]
+
+[resource]
+base_font = ExtResource("font_file")
+opentype_features = {
+1819178349: 1,
+1953396077: 1
+}

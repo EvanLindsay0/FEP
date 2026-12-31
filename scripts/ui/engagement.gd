@@ -11,7 +11,7 @@ const RIGHT_SPOT := Vector2(905, 590)
 const CENTER := Vector2(640, 440)
 const STRONG_COLOR := Color(1.0, 0.82, 0.25)
 const WEAK_COLOR := Color(0.72, 0.78, 0.9)
-const BOLD := preload("res://assets/ui/font/AlegreyaSans-Bold.ttf")
+const BOLD := preload("res://assets/ui/bold_font.tres")
 
 var _fighters: Dictionary[Creature, Fighter] = {}
 var _panels: Dictionary[Creature, FighterPanel] = {}
