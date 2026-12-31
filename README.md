@@ -79,7 +79,7 @@ You can change all of this in Godot without writing code. Double-click a file in
 
 ## Change the pictures
 
-All the pictures except the Hero and Siltpaw are placeholders. To change one, save yours over the old file with the same name, then go back to Godot. Nothing else needs changing.
+All the pictures except the Hero, Siltpaw, Kindlewren and Mossfawn are placeholders. To change one, save yours over the old file with the same name, then go back to Godot. Nothing else needs changing.
 
 | Picture | File | Size in pixels |
 | --- | --- | --- |
