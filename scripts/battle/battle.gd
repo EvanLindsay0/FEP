@@ -26,8 +26,22 @@ func _init(battle_map: BattleMap, battle_tuning: BattleTuning, player_creatures:
 	for i in mini(player_creatures.size(), map.player_creatures.size()):
 		player_creatures[i].cell = map.player_creatures[i].cell
 		creatures.append(player_creatures[i])
-	for placement in map.enemy_creatures:
+	for placement in _enemies_to_bring():
 		creatures.append(Creature.new(placement, Creature.Team.ENEMY))
+
+
+func _enemies_to_bring() -> Array[CreaturePlacement]:
+	var team := on_side(Creature.Team.PLAYER)
+	var enemies := map.enemy_creatures.duplicate()
+	while map.match_team_size and enemies.size() > team.size():
+		# The ones with a type advantage stay home first: a small team has no
+		# partner to cover for it.
+		var threats := enemies.filter(func(e: CreaturePlacement) -> bool:
+			return team.any(func(c: Creature) -> bool:
+				return c.species.type.display_name in e.species.type.strong_against))
+		var candidates := threats if not threats.is_empty() else enemies
+		enemies.erase(candidates[random.randi_range(0, candidates.size() - 1)])
+	return enemies
 
 
 # --- Who is where ---

@@ -2,6 +2,8 @@ extends SceneTree
 ## Checks the battle rules without opening a window. The README says how to run it.
 
 const MAP := preload("res://data/maps/first_battle.tres")
+const PROLOGUE_MAP := preload("res://data/maps/prologue.tres")
+const STARTERS: Array[String] = ["siltpaw", "kindlewren", "mossfawn"]
 const TUNING := preload("res://data/battle_tuning.tres")
 
 var _checks := 0
@@ -430,14 +432,93 @@ func test_saving_the_team() -> void:
 	check(PlayerTeam.load_saved(PATH), null, "no save")
 
 
+func test_old_saves_carry_on_after_the_prologue() -> void:
+	const PATH := "user://test_team.json"
+	var team := PlayerTeam.starting(MAP)
+	team.save(PATH)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	for chapter: Variant in [null, "no_such_chapter"]:
+		data.erase("chapter")
+		if chapter:
+			data["chapter"] = chapter
+		var file := FileAccess.open(PATH, FileAccess.WRITE)
+		file.store_string(JSON.stringify(data))
+		file.close()
+		var loaded := PlayerTeam.load_saved(PATH)
+		check(loaded.chapter if loaded else "", "" if chapter else PlayerTeam.OPTIONAL_MAPS,
+				"chapter %s" % chapter)
+	DirAccess.remove_absolute(PATH)
+
+
+func test_starting_with_one_creature() -> void:
+	const PATH := "user://test_team.json"
+	var team := PlayerTeam.with_starter(load("res://data/species/mossfawn.tres"), 3)
+	team.save(PATH)
+	var loaded := PlayerTeam.load_saved(PATH)
+	DirAccess.remove_absolute(PATH)
+	check([loaded.creatures.size(), loaded.fighting.size(), loaded.slots], [1, 1, 3], "one of three")
+	check(loaded.creatures[0].display_name(), "Mossfawn", "the chosen one")
+	check(loaded.chapter, PlayerTeam.PROLOGUE_BATTLE, "the battle comes next")
+	for scene: String in PlayerTeam.NEXT_SCENES.values():
+		check(ResourceLoader.exists(scene), true, scene)
+	var battle := Battle.new(MAP, TUNING, loaded.fighting)
+	check(battle.on_side(Creature.Team.ENEMY).size(), 1, "the optional map matches a team of one")
+	check(find(battle, "Quillkit"), null, "Fire is not sent against a lone Grass creature")
+	battle = Battle.new(PROLOGUE_MAP, TUNING, loaded.fighting)
+	check(battle.on_side(Creature.Team.ENEMY).size(), 2, "the prologue always has two")
+	for creature in battle.creatures:
+		check(PROLOGUE_MAP.terrain_at(creature.cell).passable, true, "starts on open ground")
+		check(creature.can_join, false, "nobody joins on a story map")
+
+
+## Everything the story files mention has to exist, or the game stops there.
+func test_story_files() -> void:
+	var starter: CreatureSpecies = load("res://data/species/siltpaw.tres")
+	for file in ResourceLoader.list_directory("res://data/story"):
+		var steps := StoryScript.parse(load("res://data/story/" + file), starter)
+		check(steps.is_empty(), false, file + " has lines")
+		check(steps[0].get("instruction"), "backdrop", file + " sets a backdrop first")
+		for step in steps:
+			var value: String = step.get("value", "")
+			match step.get("instruction", ""):
+				"backdrop":
+					check(StoryScript.backdrop(value) != null, true, "%s: backdrop %s" % [file, value])
+				"enter", "leave":
+					check(StoryScript.character(value) != null, true, "%s: character %s" % [file, value])
+				"show":
+					check(value == "starter" or StoryScript.species(value) != null, true,
+							"%s: creature %s" % [file, value])
+				"":
+					check("{" in step["text"], false, "%s: a name is left out: %s" % [file, step["text"]])
+
+
+func test_story_script() -> void:
+	var scene := StoryScene.new()
+	scene.script_text = "# a note\n[show starter]\n\nhero: Hi: {starter}.\nNote: {starter} nods."
+	check(StoryScript.parse(scene, load("res://data/species/siltpaw.tres")), [
+			{"instruction": "show", "value": "starter"},
+			{"speaker": "hero", "text": "Hi: Siltpaw."},
+			{"speaker": "", "text": "Note: Siltpaw nods."}] as Array[Dictionary], "steps")
+
+
 ## Lets the computer play both sides many times, to catch crashes and endless battles.
 func test_computer_plays_whole_battles() -> void:
+	play_battles("a full team", new_battle)
+	for id in STARTERS:
+		var species: CreatureSpecies = load("res://data/species/%s.tres" % id)
+		play_battles("the prologue with " + id, func() -> Battle:
+			return Battle.new(PROLOGUE_MAP, TUNING, PlayerTeam.with_starter(species, 4).fighting))
+		play_battles("the optional map with only " + id, func() -> Battle:
+			return Battle.new(MAP, TUNING, PlayerTeam.with_starter(species, 5).fighting))
+
+
+func play_battles(what: String, make_battle: Callable) -> void:
 	var wins := 0
 	var rounds := 0
 	var knocked_out := 0
 	const GAMES := 40
 	for i in GAMES:
-		var battle := new_battle()
+		var battle: Battle = make_battle.call()
 		battle.random.seed = i
 		while battle.outcome() == Battle.Outcome.ONGOING and battle.round_number < 60:
 			if battle.phase != Battle.Phase.OTHER:
@@ -457,5 +538,5 @@ func test_computer_plays_whole_battles() -> void:
 		rounds += battle.round_number
 		knocked_out += battle.on_side(Creature.Team.PLAYER).filter(
 				func(c: Creature) -> bool: return c.is_down()).size()
-	print("  computer won %d of %d as the player; average %.1f rounds, %.1f of your creatures down"
-			% [wins, GAMES, float(rounds) / GAMES, float(knocked_out) / GAMES])
+	print("  %s: computer won %d of %d as the player; average %.1f rounds, %.1f of your creatures down"
+			% [what, wins, GAMES, float(rounds) / GAMES, float(knocked_out) / GAMES])

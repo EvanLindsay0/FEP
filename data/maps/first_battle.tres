@@ -70,4 +70,5 @@ legend = Dictionary[String, ExtResource("terrain_type")]({
 "V": ExtResource("vent")
 })
 player_creatures = Array[ExtResource("placement")]([SubResource("player_1"), SubResource("player_2"), SubResource("player_3")])
+match_team_size = true
 enemy_creatures = Array[ExtResource("placement")]([SubResource("enemy_1"), SubResource("enemy_2"), SubResource("enemy_3")])

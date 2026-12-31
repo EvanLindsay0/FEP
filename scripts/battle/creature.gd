@@ -34,7 +34,8 @@ func _init(placement: CreaturePlacement, its_side: Team) -> void:
 	for stat in Stats.NAMES:
 		# Starting above level 1 adds the average gain for the levels skipped.
 		var gained := roundi(species.growth_chances.get(stat) * (level - 1) / 100.0)
-		_stats[stat] = species.base_stats.get(stat) + gained
+		_stats[stat] = maxi(1 if stat == &"hit_points" else 0,
+				species.base_stats.get(stat) + gained + placement.stat_bonus)
 	can_join = placement.can_join
 	hit_points = max_hit_points()
 	moves.assign(species.starting_moves.slice(0, MAX_MOVES))

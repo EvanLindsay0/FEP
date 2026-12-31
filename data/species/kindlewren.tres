@@ -42,6 +42,7 @@ move = ExtResource("flare_up")
 script = ExtResource("script")
 display_name = "Kindlewren"
 type = ExtResource("type")
+description = "The fastest of the three. Its fire hits hard, but it cannot take many hits."
 art_folder = "res://assets/creatures/kindlewren"
 movement = 5
 base_stats = SubResource("base")

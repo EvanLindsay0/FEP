@@ -4,6 +4,8 @@ extends Resource
 
 @export var display_name := ""
 @export var type: CreatureType
+## What it is like in battle. Shown when choosing a starter.
+@export_multiline var description := ""
 ## Holds the pictures: idle.png, and if you have them attack.png, hurt.png,
 ## down.png and map.png. The README says how to draw them.
 @export_dir var art_folder := ""

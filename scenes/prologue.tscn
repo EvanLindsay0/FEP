@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/prologue.gd" id="prologue"]
+[ext_resource type="Script" path="res://scripts/ui/starter_choice.gd" id="choice"]
+[ext_resource type="PackedScene" path="res://scenes/story_screen.tscn" id="story"]
+[ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="species"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/village_dark.png" id="backdrop"]
+[ext_resource type="Resource" path="res://data/species/siltpaw.tres" id="siltpaw"]
+[ext_resource type="Resource" path="res://data/species/kindlewren.tres" id="kindlewren"]
+[ext_resource type="Resource" path="res://data/species/mossfawn.tres" id="mossfawn"]
+[ext_resource type="Resource" path="res://data/story/prologue_opening.tres" id="prologue_opening"]
+[ext_resource type="Resource" path="res://data/story/prologue_after_choice.tres" id="prologue_after_choice"]
+[ext_resource type="Resource" path="res://data/story/prologue_ending.tres" id="prologue_ending"]
+
+[node name="Prologue" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("prologue")
+opening = ExtResource("prologue_opening")
+after_choice = ExtResource("prologue_after_choice")
+ending = ExtResource("prologue_ending")
+starters = Array[ExtResource("species")]([ExtResource("siltpaw"), ExtResource("kindlewren"), ExtResource("mossfawn")])
+
+[node name="Backdrop" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("backdrop")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SaveProblem" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 28
+text = "Your game could not be saved. Check that your disk is not full.
+Press Esc for the title screen."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StarterChoice" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("choice")
+
+[node name="Heading" type="Label" parent="StarterChoice"]
+offset_left = 0.0
+offset_top = 24.0
+offset_right = 1280.0
+offset_bottom = 80.0
+theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+text = "Who will you ask for help?"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="StarterChoice"]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 106.0
+offset_right = 1240.0
+offset_bottom = 606.0
+theme_override_constants/separation = 24
+
+[node name="Hint" type="Label" parent="StarterChoice"]
+offset_left = 0.0
+offset_top = 634.0
+offset_right = 1280.0
+offset_bottom = 670.0
+theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 12
+text = "Click a creature to choose it. You can still change your mind."
+horizontal_alignment = 1
+
+[node name="Confirm" type="ColorRect" parent="StarterChoice"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.03, 0.08, 0.7)
+
+[node name="Center" type="CenterContainer" parent="StarterChoice/Confirm"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="PanelContainer" parent="StarterChoice/Confirm/Center"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="Lines" type="VBoxContainer" parent="StarterChoice/Confirm/Center/Box"]
+layout_mode = 2
+
+[node name="QuestionPicture" type="TextureRect" parent="StarterChoice/Confirm/Center/Box/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Question" type="Label" parent="StarterChoice/Confirm/Center/Box/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="YesButton" type="Button" parent="StarterChoice/Confirm/Center/Box/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Yes"
+
+[node name="NoButton" type="Button" parent="StarterChoice/Confirm/Center/Box/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Look again"
+
+[node name="StoryScreen" parent="." instance=ExtResource("story")]
+unique_name_in_owner = true
+visible = false

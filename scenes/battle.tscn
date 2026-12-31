@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ui/creature_info.gd" id="info"]
 [ext_resource type="PackedScene" path="res://scenes/engagement.tscn" id="engagement"]
 [ext_resource type="Resource" path="res://data/maps/first_battle.tres" id="map"]
+[ext_resource type="Resource" path="res://data/maps/prologue.tres" id="prologue_map"]
 [ext_resource type="Resource" path="res://data/battle_tuning.tres" id="tuning"]
 [ext_resource type="Texture2D" path="res://assets/backdrops/meadow.png" id="backdrop"]
 [ext_resource type="Texture2D" path="res://assets/hero/battle.png" id="hero"]
@@ -12,6 +13,7 @@
 [node name="Battle" type="Node2D"]
 script = ExtResource("screen")
 map = ExtResource("map")
+prologue_map = ExtResource("prologue_map")
 tuning = ExtResource("tuning")
 
 [node name="Backdrop" type="Sprite2D" parent="."]

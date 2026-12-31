@@ -6,14 +6,37 @@ const SAVE_PATH := "user://team.json"
 const SAVE_VERSION := 1
 ## How many creatures can fight at once when the game begins.
 const STARTING_SLOTS := 3
+## How far the story has come. Saves from before the prologue have none, and
+## carry on at the optional maps.
+const PROLOGUE_BATTLE := "prologue_battle"
+const PROLOGUE_ENDING := "prologue_ending"
+const OPTIONAL_MAPS := "optional_maps"
+const NEXT_SCENES := {
+	PROLOGUE_BATTLE: "res://scenes/battle.tscn",
+	PROLOGUE_ENDING: "res://scenes/prologue.tscn",
+	OPTIONAL_MAPS: "res://scenes/team.tscn",
+}
 
 var creatures: Array[Creature] = []
 ## The ones that go into battle, in the order of the starting squares.
 var fighting: Array[Creature] = []
 var slots := STARTING_SLOTS
+var chapter := OPTIONAL_MAPS
 
 
-## The team a new game begins with.
+## The team a new game begins with, once the player has chosen a starter.
+static func with_starter(species: CreatureSpecies, level: int) -> PlayerTeam:
+	var placement := CreaturePlacement.new()
+	placement.species = species
+	placement.level = level
+	var team := PlayerTeam.new()
+	team.creatures.append(Creature.new(placement, Creature.Team.PLAYER))
+	team.fighting.append(team.creatures[0])
+	team.chapter = PROLOGUE_BATTLE
+	return team
+
+
+## A ready-made team, for running a battle straight from Godot without a save.
 static func starting(map: BattleMap) -> PlayerTeam:
 	var team := PlayerTeam.new()
 	for placement in map.player_creatures:
@@ -22,6 +45,11 @@ static func starting(map: BattleMap) -> PlayerTeam:
 		if team.has_room():
 			team.fighting.append(creature)
 	return team
+
+
+## Where to carry on from.
+func next_scene() -> String:
+	return NEXT_SCENES[chapter]
 
 
 func has_room() -> bool:
@@ -59,6 +87,7 @@ func save(path := SAVE_PATH) -> bool:
 	var data := {
 		"version": SAVE_VERSION,
 		"slots": slots,
+		"chapter": chapter,
 		"creatures": creatures.map(func(c: Creature) -> Dictionary: return c.to_save()),
 		"fighting": fighting.map(func(c: Creature) -> int: return creatures.find(c)),
 	}
@@ -90,6 +119,9 @@ static func load_saved(path := SAVE_PATH) -> PlayerTeam:
 		return null
 	var team := PlayerTeam.new()
 	team.slots = int(data["slots"])
+	team.chapter = str(data.get("chapter", OPTIONAL_MAPS))
+	if not NEXT_SCENES.has(team.chapter):
+		return null
 	for saved: Variant in data["creatures"]:
 		var creature := Creature.from_save(saved)
 		if creature == null:

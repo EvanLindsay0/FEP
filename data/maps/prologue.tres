@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="BattleMap" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/battle_map.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/data/creature_placement.gd" id="placement"]
+[ext_resource type="Script" path="res://scripts/data/terrain.gd" id="terrain_type"]
+[ext_resource type="Texture2D" path="res://assets/terrain/ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/village_dark.png" id="backdrop"]
+[ext_resource type="Resource" path="res://data/terrain/grass.tres" id="grass"]
+[ext_resource type="Resource" path="res://data/terrain/thicket.tres" id="thicket"]
+[ext_resource type="Resource" path="res://data/terrain/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://data/terrain/spring.tres" id="spring"]
+[ext_resource type="Resource" path="res://data/species/siltpaw.tres" id="siltpaw"]
+[ext_resource type="Resource" path="res://data/species/duskflit.tres" id="duskflit"]
+
+[sub_resource type="Resource" id="player_1"]
+script = ExtResource("placement")
+species = ExtResource("siltpaw")
+level = 3
+cell = Vector2i(2, 4)
+
+[sub_resource type="Resource" id="enemy_1"]
+script = ExtResource("placement")
+species = ExtResource("duskflit")
+level = 1
+stat_bonus = -3
+cell = Vector2i(7, 3)
+
+[sub_resource type="Resource" id="enemy_2"]
+script = ExtResource("placement")
+species = ExtResource("duskflit")
+level = 1
+stat_bonus = -3
+cell = Vector2i(8, 6)
+
+[resource]
+script = ExtResource("script")
+display_name = "The broken pacts"
+ground = ExtResource("ground")
+ground_tint = Color(0.6, 0.62, 0.85, 1)
+backdrop = ExtResource("backdrop")
+rows = PackedStringArray("#..T....#.", ".....T....", "..#....T..", "...S......", "......#...", ".T..T.....", "....#...T.", "#........T")
+legend = Dictionary[String, ExtResource("terrain_type")]({
+".": ExtResource("grass"),
+"T": ExtResource("thicket"),
+"#": ExtResource("rock"),
+"S": ExtResource("spring")
+})
+player_creatures = Array[ExtResource("placement")]([SubResource("player_1")])
+enemy_creatures = Array[ExtResource("placement")]([SubResource("enemy_1"), SubResource("enemy_2")])
+opening_message = "Knock out both Duskflits to calm them.
+
+1. Click your creature, then a blue square to walk there.
+2. Choose a move, then a target.
+3. The box on the right shows what will happen before you commit.
+
+The spring heals whoever is resting in it."

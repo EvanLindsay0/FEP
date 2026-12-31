@@ -42,6 +42,7 @@ move = ExtResource("moss_ward")
 script = ExtResource("script")
 display_name = "Mossfawn"
 type = ExtResource("type")
+description = "Calm and patient. It fights with magic and heals wounds."
 art_folder = "res://assets/creatures/mossfawn"
 movement = 4
 base_stats = SubResource("base")
