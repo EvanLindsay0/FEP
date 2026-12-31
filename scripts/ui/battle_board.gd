@@ -29,14 +29,14 @@ func _draw() -> void:
 	if map == null:
 		return
 	var cell_size := Vector2(CELL, CELL)
-	draw_texture_rect(map.ground, Rect2(Vector2.ZERO, Vector2(map.size() * CELL)), false)
+	draw_texture_rect(map.ground, Rect2(Vector2.ZERO, Vector2(map.size() * CELL)), false, map.ground_tint)
 	for y in map.size().y:
 		for x in map.size().x:
 			var cell := Vector2i(x, y)
 			var corner := Vector2(cell * CELL)
 			var terrain := map.terrain_at(cell)
 			if terrain.texture:
-				draw_texture_rect(terrain.texture, Rect2(corner, cell_size).grow(6), false)
+				draw_texture_rect(terrain.texture, Rect2(corner, cell_size).grow(6), false, map.ground_tint)
 			if highlights.has(cell):
 				draw_rect(Rect2(corner, cell_size), highlights[cell])
 			draw_rect(Rect2(corner, cell_size), Color(0.1, 0.15, 0.05, 0.3), false, 1.5)

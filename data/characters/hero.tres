@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StoryCharacter" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_character.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/hero/battle.png" id="portrait"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Tala"
+portrait = ExtResource("portrait")

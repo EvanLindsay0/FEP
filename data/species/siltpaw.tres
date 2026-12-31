@@ -42,6 +42,7 @@ move = ExtResource("undertow")
 script = ExtResource("script")
 display_name = "Siltpaw"
 type = ExtResource("type")
+description = "Sturdy and strong up close. It can shield itself when a fight turns rough."
 art_folder = "res://assets/creatures/siltpaw"
 movement = 4
 base_stats = SubResource("base")

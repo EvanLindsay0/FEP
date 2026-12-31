@@ -5,6 +5,8 @@ extends Resource
 @export var display_name := ""
 ## Painted under the whole grid.
 @export var ground: Texture2D
+## Colours the ground and terrain. Leave white for daylight.
+@export var ground_tint := Color.WHITE
 ## The scenery behind the grid and in the cutscenes.
 @export var backdrop: Texture2D
 ## One string per row, one letter per square. The legend says what each letter is.
@@ -14,6 +16,12 @@ extends Resource
 ## used when there is no saved team.
 @export var player_creatures: Array[CreaturePlacement] = []
 @export var enemy_creatures: Array[CreaturePlacement] = []
+## Bring only as many enemies as the player has creatures fighting. Enemies with
+## a type advantage are left out first, then it is random. This keeps a map fair
+## while the team is still small.
+@export var match_team_size := false
+## Shown before the battle starts. Leave empty for none.
+@export_multiline var opening_message := ""
 
 
 func size() -> Vector2i:

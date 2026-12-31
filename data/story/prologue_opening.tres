@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StoryScene" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_scene.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+script_text = "[backdrop village]
+Pact Day. Once a year, the river village of Reedwater promises to look after its creatures, and the creatures promise the same.
+[enter hero]
+[enter keeper]
+keeper: {hero}! You're late. The ceremony began an hour ago.
+hero: I was mending the ferry rope. You asked me to. Twice.
+keeper: So I did. Then we're both forgiven.
+keeper: Will this be your year? You're the only grown person in Reedwater without a pact.
+hero: I'm waiting for the right creature.
+keeper: You said that last year.
+hero: And I was right. It wasn't there.
+[leave keeper]
+[show duskflit]
+The village Duskflits drift in from the reeds to circle the lanterns. Most days they wait for dusk.
+hero: They're early. And so quiet.
+[backdrop village_dark]
+The light drains out of the sky. All over Reedwater, something snaps, like a thread pulled too far.
+[hide]
+[enter keeper]
+keeper: The pacts. I can't feel them anymore. Every pact in the village just broke.
+[leave keeper]
+[show duskflit]
+The Duskflits turn. They don't seem to know anyone here.
+hero: Get everyone indoors. I'll keep them busy.
+[hide]
+[enter keeper]
+keeper: With what? The ferry rope?
+keeper: Listen. Three young creatures in my care have never made a pact, so they had nothing to break. They're scared, but they're still themselves.
+keeper: Choose one, {hero}. And ask nicely."

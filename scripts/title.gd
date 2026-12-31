@@ -1,11 +1,9 @@
 extends Control
 ## Placeholder title screen: the first thing the game shows.
 
-const FIRST_MAP := preload("res://data/maps/first_battle.tres")
-
 
 func _ready() -> void:
-	%ContinueButton.pressed.connect(_go_to_team)
+	%ContinueButton.pressed.connect(_continue)
 	%NewGameButton.pressed.connect(_new_game)
 	%StartOverButton.pressed.connect(_start_over)
 	%KeepButton.pressed.connect(_show_choices)
@@ -29,7 +27,7 @@ func _new_game() -> void:
 		_start_over()
 		return
 	%Hint.text = "Press Esc to go back"
-	%Note.text = "Starting over erases your saved team for good."
+	%Note.text = "Your saved team will be replaced for good\nwhen you choose your first creature."
 	%Note.show()
 	%ContinueButton.hide()
 	%NewGameButton.hide()
@@ -39,15 +37,11 @@ func _new_game() -> void:
 
 
 func _start_over() -> void:
-	if PlayerTeam.starting(FIRST_MAP).save():
-		_go_to_team()
-	else:
-		%Note.text = "A new game could not be saved. Check that your disk is not full."
-		%Note.show()
+	get_tree().change_scene_to_file("res://scenes/prologue.tscn")
 
 
-func _go_to_team() -> void:
-	get_tree().change_scene_to_file("res://scenes/team.tscn")
+func _continue() -> void:
+	get_tree().change_scene_to_file(PlayerTeam.load_saved().next_scene())
 
 
 func _unhandled_input(event: InputEvent) -> void:
