@@ -39,7 +39,7 @@ func check(actual: Variant, expected: Variant, what: String) -> void:
 # --- Helpers ---
 
 func new_battle() -> Battle:
-	var battle := Battle.new(MAP, TUNING.duplicate())
+	var battle := Battle.new(MAP, TUNING.duplicate(), PlayerTeam.starting(MAP).fighting)
 	battle.random.seed = 1
 	return battle
 
@@ -337,6 +337,97 @@ func test_movement() -> void:
 	check(battle.path_to(a, Vector2i(1, 1)), [Vector2i(1, 0), Vector2i(1, 1)] as Array[Vector2i], "path")
 	foe.hit_points = 0
 	check(Vector2i(0, 2) in battle.reachable_cells(a), true, "can pass a knocked-out foe")
+
+
+func test_join_chance_grows_with_strength() -> void:
+	var battle := new_battle()
+	var a := find(battle, "Siltpaw")
+	var b := find(battle, "Quillkit")
+	face_off(battle, a, b)
+	a.level = b.level
+	check(battle.join_chance(a, b), 25, "equally strong")
+	a.level += 2
+	check(battle.join_chance(a, b), 28, "two points ahead")
+	a.weakened[&"strength"] = {"amount": 4, "rounds": 2}
+	check(battle.join_chance(a, b), 28, "weakening does not count")
+	a._stats[&"strength"] += 200
+	check(battle.join_chance(a, b), TUNING.highest_join_chance, "never certain")
+	b._stats[&"strength"] += 400
+	check(battle.join_chance(a, b), TUNING.lowest_join_chance, "never hopeless")
+	check(battle.join_chance(b, a), 0, "yours never leave")
+	b.can_join = false
+	check(battle.join_chance(a, b), 0, "a creature that cannot join")
+
+
+func test_only_knocked_out_creatures_ask_to_join() -> void:
+	var battle := new_battle()
+	var a := find(battle, "Siltpaw")
+	var b := find(battle, "Quillkit")
+	face_off(battle, a, b)
+	battle.tuning.highest_join_chance = 100
+	battle.tuning.join_chance_when_equal = 100
+	check(battle.roll_recruits().is_empty(), true, "nobody is down yet")
+	var before := battle.join_chance(a, b)
+	battle.use_move(b, make_move(Move.Kind.PHYSICAL, 1), a)
+	b.hit_points = 1
+	b.has_acted = false
+	battle.use_move(b, make_move(Move.Kind.PHYSICAL, 1), a)  # Falls to the strike back.
+	if b.is_down():
+		check(b.join_chance, before, "a strike back counts as well")
+	else:
+		b.hit_points = 1
+		battle.use_move(a, make_move(Move.Kind.PHYSICAL, 99), b)
+	check(battle.roll_recruits(), [b] as Array[Creature], "the one knocked out asks")
+
+
+func test_team_slots() -> void:
+	var team := PlayerTeam.starting(MAP)
+	var wild := new_battle().on_side(Creature.Team.ENEMY)[0]
+	wild.hit_points = 0
+	check(team.add(wild), false, "a full team has no room")
+	check(team.creatures.size(), 4, "but the creature is kept")
+	var recruit := team.creatures[3]
+	check([recruit.side, recruit.hit_points, recruit.level],
+			[Creature.Team.PLAYER, wild.max_hit_points(), wild.level], "healed and on your side")
+	check(wild.side, Creature.Team.ENEMY, "the battle's own copy is left alone")
+	check(team.toggle(recruit), false, "cannot fight while the team is full")
+	check(team.toggle(team.creatures[0]), true, "take one out")
+	check(team.toggle(recruit), true, "put the recruit in")
+	var battle := Battle.new(MAP, TUNING, team.fighting)
+	check(recruit in battle.on_side(Creature.Team.PLAYER), true, "the recruit is in the battle")
+	check(recruit.cell, MAP.player_creatures[2].cell, "on a starting square")
+	team.toggle(team.creatures[1])
+	team.toggle(team.creatures[2])
+	check(team.toggle(recruit), false, "the last one cannot be taken out")
+
+
+func test_saving_the_team() -> void:
+	const PATH := "user://test_team.json"
+	var team := PlayerTeam.starting(MAP)
+	team.add(new_battle().on_side(Creature.Team.ENEMY)[0])
+	team.toggle(team.creatures[0])
+	var changed := team.creatures[1]
+	changed.level = 9
+	changed.experience = 42
+	changed.raise_stat(&"speed")
+	changed.moves[0] = load("res://data/moves/flare_up.tres")
+	changed.hit_points = 0
+	check(team.save(PATH), true, "saves")
+	check(team.save(PATH), true, "saves over the old file")
+	var loaded := PlayerTeam.load_saved(PATH)
+	check(loaded.creatures.map(func(c: Creature) -> Dictionary: return c.to_save()),
+			team.creatures.map(func(c: Creature) -> Dictionary: return c.to_save()), "same creatures")
+	check(loaded.fighting.map(func(c: Creature) -> String: return c.display_name()),
+			team.fighting.map(func(c: Creature) -> String: return c.display_name()), "same fighters")
+	check(loaded.creatures[1].hit_points, changed.max_hit_points(), "healed between battles")
+	for broken: String in ["", "{", "[]", "{}", '{"version": 1, "slots": 3, "creatures": [{}], "fighting": [0]}',
+			'{"version": 1, "slots": 3, "creatures": [], "fighting": []}']:
+		var file := FileAccess.open(PATH, FileAccess.WRITE)
+		file.store_string(broken)
+		file.close()
+		check(PlayerTeam.load_saved(PATH), null, "unreadable: " + broken)
+	DirAccess.remove_absolute(PATH)
+	check(PlayerTeam.load_saved(PATH), null, "no save")
 
 
 ## Lets the computer play both sides many times, to catch crashes and endless battles.

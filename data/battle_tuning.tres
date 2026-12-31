@@ -18,3 +18,7 @@ experience_for_damage = 10
 experience_for_knockout = 50
 experience_for_support = 10
 experience_for_map = 40
+join_chance_when_equal = 25.0
+join_chance_per_point = 1.5
+lowest_join_chance = 5
+highest_join_chance = 90

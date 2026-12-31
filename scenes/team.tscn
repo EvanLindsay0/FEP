@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/team_screen.gd" id="screen"]
+[ext_resource type="Script" path="res://scripts/ui/creature_info.gd" id="info"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/meadow.png" id="backdrop"]
+
+[node name="Team" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("screen")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("backdrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 28.0
+offset_top = 14.0
+offset_right = 600.0
+offset_bottom = 66.0
+theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+text = "Choose your team"
+
+[node name="Count" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 640.0
+offset_top = 26.0
+offset_right = 944.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+offset_left = 28.0
+offset_top = 76.0
+offset_right = 956.0
+offset_bottom = 700.0
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="GridContainer" parent="Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="InfoPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 980.0
+offset_top = 76.0
+offset_right = 1272.0
+offset_bottom = 310.0
+script = ExtResource("info")
+
+[node name="Column" type="VBoxContainer" parent="."]
+offset_left = 980.0
+offset_top = 318.0
+offset_right = 1272.0
+offset_bottom = 700.0
+theme_override_constants/separation = 8
+
+[node name="MessagePanel" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Lines" type="VBoxContainer" parent="Column/MessagePanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Moves" type="Label" parent="Column/MessagePanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Message" type="Label" parent="Column/MessagePanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="BattleButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Start battle"
+
+[node name="TitleButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Title screen"

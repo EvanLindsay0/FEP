@@ -10,6 +10,8 @@ extends Resource
 ## One string per row, one letter per square. The legend says what each letter is.
 @export var rows: PackedStringArray = []
 @export var legend: Dictionary[String, Terrain] = {}
+## The squares the player's team starts on, in order. The species and levels are
+## used when there is no saved team.
 @export var player_creatures: Array[CreaturePlacement] = []
 @export var enemy_creatures: Array[CreaturePlacement] = []
 
