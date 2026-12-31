@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/ui/battle_screen.gd" id="screen"]
 [ext_resource type="Script" path="res://scripts/ui/battle_board.gd" id="board"]
+[ext_resource type="Script" path="res://scripts/ui/creature_info.gd" id="info"]
+[ext_resource type="PackedScene" path="res://scenes/engagement.tscn" id="engagement"]
 [ext_resource type="Resource" path="res://data/maps/first_battle.tres" id="map"]
 [ext_resource type="Resource" path="res://data/battle_tuning.tres" id="tuning"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/backdrop.png" id="backdrop"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/hero.png" id="hero"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/meadow.png" id="backdrop"]
+[ext_resource type="Texture2D" path="res://assets/hero/battle.png" id="hero"]
 
 [node name="Battle" type="Node2D"]
 script = ExtResource("screen")
@@ -13,86 +15,92 @@ map = ExtResource("map")
 tuning = ExtResource("tuning")
 
 [node name="Backdrop" type="Sprite2D" parent="."]
+position = Vector2(-160, -90)
 texture = ExtResource("backdrop")
 centered = false
 
 [node name="Hero" type="Sprite2D" parent="."]
-position = Vector2(52, 164)
+position = Vector2(-6, 496)
+scale = Vector2(0.195, 0.195)
 texture = ExtResource("hero")
 centered = false
 
 [node name="Board" type="Node2D" parent="."]
 unique_name_in_owner = true
-position = Vector2(160, 24)
+position = Vector2(128, 24)
 script = ExtResource("board")
 
 [node name="Creatures" type="Node2D" parent="Board"]
 unique_name_in_owner = true
+y_sort_enabled = true
 
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="Status" type="Label" parent="UI"]
 unique_name_in_owner = true
-offset_left = 160.0
-offset_top = 3.0
-offset_right = 480.0
-offset_bottom = 21.0
+offset_left = 980.0
+offset_top = 20.0
+offset_right = 1272.0
+offset_bottom = 52.0
 theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
-theme_override_constants/outline_size = 4
+theme_override_constants/outline_size = 8
 horizontal_alignment = 1
 
 [node name="InfoPanel" type="PanelContainer" parent="UI"]
 unique_name_in_owner = true
-offset_left = 488.0
-offset_top = 24.0
-offset_right = 634.0
-offset_bottom = 148.0
+offset_left = 980.0
+offset_top = 58.0
+offset_right = 1272.0
+offset_bottom = 292.0
+script = ExtResource("info")
 
-[node name="Info" type="Label" parent="UI/InfoPanel"]
+[node name="Column" type="VBoxContainer" parent="UI"]
+offset_left = 980.0
+offset_top = 300.0
+offset_right = 1272.0
+offset_bottom = 696.0
+theme_override_constants/separation = 8
+
+[node name="MessagePanel" type="PanelContainer" parent="UI/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Message" type="Label" parent="UI/Column/MessagePanel"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
-
-[node name="Menu" type="VBoxContainer" parent="UI"]
-unique_name_in_owner = true
-offset_left = 488.0
-offset_top = 154.0
-offset_right = 634.0
-offset_bottom = 280.0
-
-[node name="MessagePanel" type="PanelContainer" parent="UI"]
-offset_left = 6.0
-offset_top = 288.0
-offset_right = 634.0
-offset_bottom = 354.0
-
-[node name="Message" type="Label" parent="UI/MessagePanel"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 0
+theme_override_constants/paragraph_spacing = 8
 autowrap_mode = 2
+
+[node name="Menu" type="VBoxContainer" parent="UI/Column"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Banner" type="Label" parent="UI"]
 unique_name_in_owner = true
 visible = false
-offset_left = 160.0
-offset_top = 132.0
-offset_right = 480.0
-offset_bottom = 172.0
-theme_override_font_sizes/font_size = 22
+offset_left = 128.0
+offset_top = 320.0
+offset_right = 968.0
+offset_bottom = 400.0
+theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Engagement" parent="UI" instance=ExtResource("engagement")]
+unique_name_in_owner = true
+visible = false
 
 [node name="Dialog" type="CenterContainer" parent="UI"]
 unique_name_in_owner = true
 visible = false
-offset_left = 160.0
+offset_left = 128.0
 offset_top = 24.0
-offset_right = 480.0
-offset_bottom = 280.0
+offset_right = 968.0
+offset_bottom = 696.0
 
 [node name="Box" type="PanelContainer" parent="UI/Dialog"]
-custom_minimum_size = Vector2(230, 0)
+custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 
 [node name="Lines" type="VBoxContainer" parent="UI/Dialog/Box"]

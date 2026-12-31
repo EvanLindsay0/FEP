@@ -2,7 +2,7 @@ class_name BattleBoard
 extends Node2D
 ## Draws the grid: terrain, coloured squares and the cursor.
 
-const CELL := 32
+const CELL := 84
 
 const MOVE_COLOR := Color(0.3, 0.55, 1.0, 0.45)
 const ATTACK_COLOR := Color(1.0, 0.3, 0.25, 0.4)
@@ -29,19 +29,20 @@ func _draw() -> void:
 	if map == null:
 		return
 	var cell_size := Vector2(CELL, CELL)
+	draw_texture_rect(map.ground, Rect2(Vector2.ZERO, Vector2(map.size() * CELL)), false)
 	for y in map.size().y:
 		for x in map.size().x:
 			var cell := Vector2i(x, y)
 			var corner := Vector2(cell * CELL)
 			var terrain := map.terrain_at(cell)
-			draw_texture(terrain.texture, corner)
+			if terrain.texture:
+				draw_texture_rect(terrain.texture, Rect2(corner, cell_size).grow(6), false)
 			if highlights.has(cell):
 				draw_rect(Rect2(corner, cell_size), highlights[cell])
-			draw_rect(Rect2(corner + Vector2(0.5, 0.5), cell_size), Color(0, 0, 0, 0.18), false, 1.0)
+			draw_rect(Rect2(corner, cell_size), Color(0.1, 0.15, 0.05, 0.3), false, 1.5)
 			if terrain.other_phase_hit_points < 0 and terrain.acts_on_round(round_number):
-				draw_rect(Rect2(corner + Vector2(2, 2), cell_size - Vector2(4, 4)), Color.ORANGE, false, 2.0)
-	var cursor_corner := Vector2(cursor * CELL)
-	draw_rect(Rect2(cursor_corner + Vector2(1, 1), cell_size - Vector2(2, 2)), Color.WHITE, false, 2.0)
+				draw_rect(Rect2(corner, cell_size).grow(-4), Color.ORANGE, false, 4.0)
+	draw_rect(Rect2(Vector2(cursor * CELL), cell_size).grow(-2), Color.WHITE, false, 4.0)
 
 
 static func center_of(cell: Vector2i) -> Vector2:

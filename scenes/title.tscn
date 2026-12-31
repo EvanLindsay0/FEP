@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/title.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/meadow.png" id="2_meadow"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -8,6 +9,15 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_title")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("2_meadow")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -20,7 +30,9 @@ layout_mode = 2
 
 [node name="GameTitle" type="Label" parent="Center/Lines"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 66
+theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.2, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 130
 text = "FEP"
 horizontal_alignment = 1
 
@@ -31,5 +43,7 @@ text = "Start battle"
 
 [node name="Hint" type="Label" parent="Center/Lines"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.2, 1)
+theme_override_constants/outline_size = 8
 text = "Press Esc to quit"
 horizontal_alignment = 1

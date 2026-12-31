@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/siltpaw.png" id="sprite"]
+[ext_resource type="Resource" path="res://data/types/water.tres" id="type"]
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
 [ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="learnable"]
 [ext_resource type="Resource" path="res://data/moves/mud_swipe.tres" id="mud_swipe"]
-[ext_resource type="Resource" path="res://data/moves/pebble_skip.tres" id="pebble_skip"]
+[ext_resource type="Resource" path="res://data/moves/reed_dart.tres" id="reed_dart"]
 [ext_resource type="Resource" path="res://data/moves/mud_guard.tres" id="mud_guard"]
 [ext_resource type="Resource" path="res://data/moves/slick_mud.tres" id="slick_mud"]
 [ext_resource type="Resource" path="res://data/moves/undertow.tres" id="undertow"]
@@ -41,9 +41,10 @@ move = ExtResource("undertow")
 [resource]
 script = ExtResource("script")
 display_name = "Siltpaw"
-sprite = ExtResource("sprite")
+type = ExtResource("type")
+art_folder = "res://assets/creatures/siltpaw"
 movement = 4
 base_stats = SubResource("base")
 growth_chances = SubResource("growth")
-starting_moves = Array[ExtResource("move_type")]([ExtResource("mud_swipe"), ExtResource("pebble_skip"), ExtResource("mud_guard"), ExtResource("slick_mud")])
+starting_moves = Array[ExtResource("move_type")]([ExtResource("mud_swipe"), ExtResource("reed_dart"), ExtResource("mud_guard"), ExtResource("slick_mud")])
 learnable_moves = Array[ExtResource("learnable")]([SubResource("learn_1")])

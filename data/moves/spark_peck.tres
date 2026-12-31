@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="Move" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+[ext_resource type="Resource" path="res://data/types/light.tres" id="type"]
 
 [resource]
 script = ExtResource("script")
 display_name = "Spark Peck"
-description = "A quick, sharp peck that often lands a critical hit."
+type = ExtResource("type")
+description = "A quick, dazzling peck that often lands a critical hit."
 kind = 0
 power = 4
 accuracy = 95

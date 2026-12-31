@@ -5,6 +5,7 @@ extends Resource
 enum Kind { PHYSICAL, MAGICAL, HEAL, SHIELD, WEAKEN, REVIVE }
 
 @export var display_name := ""
+@export var type: CreatureType
 @export_multiline var description := ""
 @export var kind := Kind.PHYSICAL
 ## Attacks: added to Strength or Magic. Heal: added to part of Magic.

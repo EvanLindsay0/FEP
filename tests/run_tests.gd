@@ -56,6 +56,7 @@ func make_move(kind: Move.Kind, power := 0, reach := 1) -> Move:
 	move.kind = kind
 	move.power = power
 	move.accuracy = 100
+	move.type = CreatureType.new()  # Neutral: no matchups and no own-type boost.
 	move.max_range = reach
 	return move
 
@@ -120,6 +121,44 @@ func test_stat_formulas() -> void:
 	check(battle.hit_chance(a, move, b), 52, "hit chance against a thicket")
 
 
+## Every creature needs a standing picture. The other poses are optional.
+func test_pictures() -> void:
+	for file in ResourceLoader.list_directory("res://data/species"):
+		var species: CreatureSpecies = load("res://data/species/" + file)
+		check(species.picture("idle") != null, true, species.display_name + " has idle.png")
+		check(species.picture("no_such_pose"), null, "a missing picture is not an error")
+
+
+func test_types() -> void:
+	var types := {}
+	for id: String in ["fire", "water", "grass", "light", "dark"]:
+		var type: CreatureType = load("res://data/types/%s.tres" % id)
+		types[type.display_name] = type
+	for type: CreatureType in types.values():
+		for other in type.strong_against + type.weak_against:
+			check(types.has(other), true, "%s is a type" % other)
+	var battle := new_battle()
+	var a := find(battle, "Siltpaw")  # Water
+	var b := find(battle, "Quillkit")  # Fire
+	var c := find(battle, "Cragkid")  # Grass
+	face_off(battle, a, b)
+	face_off(battle, a, c)
+	var move := make_move(Move.Kind.PHYSICAL, 5)  # 10 damage before types
+	move.type = types["Water"]
+	check(battle.damage_of(a, move, b), 18, "strong and own type: 10 * 1.5 * 1.25")
+	check(battle.damage_of(a, move, c), 6, "weak and own type: 10 * 0.5 * 1.25")
+	move.type = types["Grass"]
+	check(battle.damage_of(a, move, b), 5, "grass on fire, not its own type")
+	move.type = types["Light"]
+	check(battle.damage_of(a, move, b), 10, "light on fire is normal")
+	check(battle.type_multiplier(move, find(battle, "Duskflit")), 1.5, "light on dark")
+	check("Light" in types["Dark"].strong_against, true, "dark on light")
+	for creature in battle.creatures:
+		var own := creature.moves.filter(func(m: Move) -> bool: return m.type == creature.species.type)
+		check(own.size() * 2 > creature.moves.size() or creature.moves.size() < 4, true,
+				"%s knows mostly its own type" % creature.display_name())
+
+
 func test_strike_back_and_second_attack() -> void:
 	var battle := new_battle()
 	var a := find(battle, "Siltpaw")
@@ -141,9 +180,9 @@ func test_strike_back_uses_first_attack_that_reaches() -> void:
 	var a := find(battle, "Siltpaw")
 	var b := find(battle, "Quillkit")
 	face_off(battle, a, b)
-	check(battle.strike_back_move(b, a).display_name, "Quill Jab", "next to it")
+	check(battle.strike_back_move(b, a).display_name, "Ember Jab", "next to it")
 	a.cell = Vector2i(2, 6)
-	check(battle.strike_back_move(b, a).display_name, "Quill Toss", "two squares away")
+	check(battle.strike_back_move(b, a).display_name, "Soot Quill", "two squares away")
 	a.cell = Vector2i(1, 6)
 	check(battle.strike_back_move(b, a), null, "three squares away")
 

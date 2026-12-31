@@ -3,7 +3,10 @@ extends Resource
 ## What every creature of one species has in common. Each is a file in data/species.
 
 @export var display_name := ""
-@export var sprite: Texture2D
+@export var type: CreatureType
+## Holds the pictures: idle.png, and if you have them attack.png, hurt.png,
+## down.png and map.png. The README says how to draw them.
+@export_dir var art_folder := ""
 ## Squares it can move in a turn. Set by species; levels never change it.
 @export var movement := 4
 ## Stats at level 1.
@@ -13,3 +16,9 @@ extends Resource
 ## Up to four.
 @export var starting_moves: Array[Move] = []
 @export var learnable_moves: Array[LearnableMove] = []
+
+
+## The picture for a pose, such as "attack". Null if there is no such file.
+func picture(pose: String) -> Texture2D:
+	var path := art_folder.path_join(pose + ".png")
+	return load(path) if ResourceLoader.exists(path) else null

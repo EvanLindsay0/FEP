@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/kindlewren.png" id="sprite"]
+[ext_resource type="Resource" path="res://data/types/fire.tres" id="type"]
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
 [ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="learnable"]
 [ext_resource type="Resource" path="res://data/moves/cinder_puff.tres" id="cinder_puff"]
@@ -41,7 +41,8 @@ move = ExtResource("flare_up")
 [resource]
 script = ExtResource("script")
 display_name = "Kindlewren"
-sprite = ExtResource("sprite")
+type = ExtResource("type")
+art_folder = "res://assets/creatures/kindlewren"
 movement = 5
 base_stats = SubResource("base")
 growth_chances = SubResource("growth")

@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="Move" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="script"]
+[ext_resource type="Resource" path="res://data/types/water.tres" id="type"]
 
 [resource]
 script = ExtResource("script")
 display_name = "Mud Guard"
+type = ExtResource("type")
 description = "Coats itself or a neighbour in mud that absorbs damage."
 kind = 3
 power = 8

@@ -4,6 +4,7 @@ extends Resource
 
 @export var display_name := ""
 @export_multiline var description := ""
+## Drawn on top of the map's ground. Leave empty for bare ground.
 @export var texture: Texture2D
 @export var passable := true
 @export var move_cost := 1

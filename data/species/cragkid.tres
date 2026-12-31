@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/cragkid.png" id="sprite"]
+[ext_resource type="Resource" path="res://data/types/grass.tres" id="type"]
 [ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
-[ext_resource type="Resource" path="res://data/moves/headbutt.tres" id="headbutt"]
-[ext_resource type="Resource" path="res://data/moves/hoof_kick.tres" id="hoof_kick"]
+[ext_resource type="Resource" path="res://data/moves/thorn_charge.tres" id="thorn_charge"]
+[ext_resource type="Resource" path="res://data/moves/mire_kick.tres" id="mire_kick"]
 
 [sub_resource type="Resource" id="base"]
 script = ExtResource("stats")
@@ -32,8 +32,9 @@ luck = 20
 [resource]
 script = ExtResource("script")
 display_name = "Cragkid"
-sprite = ExtResource("sprite")
+type = ExtResource("type")
+art_folder = "res://assets/creatures/cragkid"
 movement = 4
 base_stats = SubResource("base")
 growth_chances = SubResource("growth")
-starting_moves = Array[ExtResource("move_type")]([ExtResource("headbutt"), ExtResource("hoof_kick")])
+starting_moves = Array[ExtResource("move_type")]([ExtResource("thorn_charge"), ExtResource("mire_kick")])
