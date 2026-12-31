@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BattleTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/battle_tuning.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+speed_lead_for_second_attack = 5
+critical_multiplier = 3
+strike_back = true
+heal_magic_share = 0.5
+revive_health_share = 0.5
+weaken_rounds = 2
+experience_per_level = 100
+experience_for_damage = 10
+experience_for_knockout = 50
+experience_for_support = 10
+experience_for_map = 40

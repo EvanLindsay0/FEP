@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/data/stats.gd" id="stats"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/creatures/siltpaw.png" id="sprite"]
+[ext_resource type="Script" path="res://scripts/data/move.gd" id="move_type"]
+[ext_resource type="Script" path="res://scripts/data/learnable_move.gd" id="learnable"]
+[ext_resource type="Resource" path="res://data/moves/mud_swipe.tres" id="mud_swipe"]
+[ext_resource type="Resource" path="res://data/moves/pebble_skip.tres" id="pebble_skip"]
+[ext_resource type="Resource" path="res://data/moves/mud_guard.tres" id="mud_guard"]
+[ext_resource type="Resource" path="res://data/moves/slick_mud.tres" id="slick_mud"]
+[ext_resource type="Resource" path="res://data/moves/undertow.tres" id="undertow"]
+
+[sub_resource type="Resource" id="base"]
+script = ExtResource("stats")
+hit_points = 21
+strength = 7
+magic = 3
+defense = 6
+resistance = 3
+dexterity = 6
+speed = 6
+luck = 5
+
+[sub_resource type="Resource" id="growth"]
+script = ExtResource("stats")
+hit_points = 70
+strength = 50
+magic = 20
+defense = 50
+resistance = 25
+dexterity = 40
+speed = 40
+luck = 30
+
+[sub_resource type="Resource" id="learn_1"]
+script = ExtResource("learnable")
+level = 5
+move = ExtResource("undertow")
+
+[resource]
+script = ExtResource("script")
+display_name = "Siltpaw"
+sprite = ExtResource("sprite")
+movement = 4
+base_stats = SubResource("base")
+growth_chances = SubResource("growth")
+starting_moves = Array[ExtResource("move_type")]([ExtResource("mud_swipe"), ExtResource("pebble_skip"), ExtResource("mud_guard"), ExtResource("slick_mud")])
+learnable_moves = Array[ExtResource("learnable")]([SubResource("learn_1")])
