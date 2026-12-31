@@ -7,9 +7,9 @@ extends Node2D
 
 enum Matchup { NONE, STRONG, WEAK }
 
-const PICTURE_SIZE := 100.0
-const FEET_Y := 20.0
-const BAR := Rect2(-30, 17, 60, 15)
+const PICTURE_SIZE := 130.0
+const FEET_Y := 26.0
+const BAR := Rect2(-38, 22, 76, 19)
 const STRONG_COLOR := Color(0.16, 0.56, 0.24)
 const WEAK_COLOR := Color(0.38, 0.4, 0.5)
 
@@ -62,8 +62,8 @@ func update_look() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 18), 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, 27.0, Color(0.05, 0.08, 0.02, 0.35))
+	draw_set_transform(Vector2(0, 23), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 35.0, Color(0.05, 0.08, 0.02, 0.35))
 
 
 func _draw_overlay() -> void:
@@ -72,9 +72,9 @@ func _draw_overlay() -> void:
 	HealthBar.paint(_overlay, BAR, hit_points, max_hit_points,
 			HealthBar.TEAM_COLORS[creature.side], str(hit_points), at_risk)
 	if shield > 0:
-		_overlay.draw_arc(Vector2(0, -12), 34.0, 0, TAU, 40, Color(0.7, 0.92, 1.0, 0.9), 3.0, true)
+		_overlay.draw_arc(Vector2(0, -14), 42.0, 0, TAU, 40, Color(0.7, 0.92, 1.0, 0.9), 3.0, true)
 	if not creature.weakened.is_empty():
-		_overlay.draw_colored_polygon([Vector2(18, -30), Vector2(32, -30), Vector2(25, -18)], Color(0.85, 0.5, 1.0))
+		_overlay.draw_colored_polygon([Vector2(22, -39), Vector2(40, -39), Vector2(31, -24)], Color(0.85, 0.5, 1.0))
 	if matchup != Matchup.NONE:
 		_draw_matchup()
 
@@ -88,10 +88,10 @@ func _draw_matchup() -> void:
 	pill.border_color = Color(1.0, 0.86, 0.4) if strong else Color(0.8, 0.83, 0.9)
 	pill.set_border_width_all(2)
 	pill.set_corner_radius_all(11)
-	var area := Rect2(-41, -66, 82, 23)
+	var area := Rect2(-41, -80, 82, 23)
 	# Creatures in the top row would push the marker off the board.
 	if creature.cell.y == 0:
-		area.position.y = -34
+		area.position.y = -41
 	_overlay.draw_style_box(pill, area)
 	var up := -1.0 if strong else 1.0
 	for i in 2:
@@ -113,7 +113,7 @@ func lunge_at(target: Vector2) -> void:
 	var home := position
 	_picture.pose = CreaturePicture.Pose.ATTACK
 	var tween := create_tween()
-	tween.tween_property(self, "position", home + (target - home).normalized() * 18.0, 0.1)
+	tween.tween_property(self, "position", home + (target - home).normalized() * 24.0, 0.1)
 	tween.tween_property(self, "position", home, 0.14)
 	await tween.finished
 	_picture.pose = CreaturePicture.Pose.IDLE

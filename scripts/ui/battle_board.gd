@@ -2,7 +2,7 @@ class_name BattleBoard
 extends Node2D
 ## Draws the grid: terrain, coloured squares and the cursor.
 
-const CELL := 64
+const CELL := 84
 
 const MOVE_COLOR := Color(0.3, 0.55, 1.0, 0.45)
 const ATTACK_COLOR := Color(1.0, 0.3, 0.25, 0.4)
@@ -36,7 +36,7 @@ func _draw() -> void:
 			var corner := Vector2(cell * CELL)
 			var terrain := map.terrain_at(cell)
 			if terrain.texture:
-				draw_texture_rect(terrain.texture, Rect2(corner, cell_size).grow(5), false)
+				draw_texture_rect(terrain.texture, Rect2(corner, cell_size).grow(6), false)
 			if highlights.has(cell):
 				draw_rect(Rect2(corner, cell_size), highlights[cell])
 			draw_rect(Rect2(corner, cell_size), Color(0.1, 0.15, 0.05, 0.3), false, 1.5)

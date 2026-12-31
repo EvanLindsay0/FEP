@@ -509,7 +509,7 @@ func _float_text(creature: Creature, text: String, color: Color) -> void:
 	var width := label.get_minimum_size().x
 	var center := _views[creature].position
 	var left := clampf(center.x - width / 2.0, 0.0, map.size().x * BattleBoard.CELL - width)
-	label.position = Vector2(left, center.y - 62.0).round()
+	label.position = Vector2(left, center.y - 80.0).round()
 	var tween := create_tween()
 	tween.tween_property(label, "position:y", label.position.y - 20.0, 0.6)
 	await tween.finished

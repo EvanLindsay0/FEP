@@ -22,7 +22,7 @@ Knock out all three wild creatures to win. You lose if all three of yours are kn
 | Skip a battle scene | Click anywhere | Enter or Esc |
 | Turn battle scenes off or on | **Battle scenes** button | B |
 
-On your turn, choose a creature, choose a blue square to walk to, then choose a move and a target. Before you commit, the box at the bottom shows the damage, the chance to hit and what the target will strike back with. Choose an enemy to see how far it can reach.
+On your turn, choose a creature, choose a blue square to walk to, then choose a move and a target. Before you commit, the box on the right shows the damage, the chance to hit and what the target will strike back with. Choose an enemy to see how far it can reach.
 
 - **Types:** Water is strong against Fire, Fire against Grass, and Grass against Water. Light and Dark are strong against each other. A strong hit does 1.5 times the damage and a weak one does half. When you point at a move, the enemies it can reach are marked **Strong** or **Weak**.
 - A creature using a move of its own type does 1.25 times the damage.
